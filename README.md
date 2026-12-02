@@ -2,9 +2,9 @@
 
 <p align="center"><img src="docs/logo/dosyahan-mark.png" width="96" height="96" alt="Dosyahan Ember Orb logo"></p>
 
-Dosyahan is a browser-based file manager for jailbroken PS5 consoles. It provides file transfers, NTFS storage access, archive extraction, PKG installation and payload launching in one ELF payload.
+Dosyahan is a simple file manager for your jailbroken PS5. Open it in a browser and manage files on the console, an external drive or your computer without switching between different tools.
 
-The web interface runs on port `6006`. Open `http://<PS5_IP>:6006/` in the PS5 browser or from another device on the same network. Application data is stored under `/data/Dosyahan`.
+It brings file transfers, NTFS support, archive extraction, PKG installation and payload launching together in one ELF payload. The web interface runs on port `6006`, so open `http://<PS5_IP>:6006/` in the PS5 browser or on any device connected to the same network.
 
 **v1.0.0** · PS5 FW **13.60** · [Türkçe](README.tr.md)
 
@@ -31,18 +31,18 @@ The web interface runs on port `6006`. Open `http://<PS5_IP>:6006/` in the PS5 b
 
 ## Features
 
-- **File management:** browse, copy, move, rename, delete and upload files or folders. Includes dual-pane mode, grid/list views, progress tracking and cancellation.
-- **NTFS support:** read/write access for clean volumes under `/__ntfs/<vol>/`. Dirty or unsupported volumes remain read-only.
-- **Storage tools:** access connected USB/NTFS volumes, inspect capacity, view diagnostics and safely eject drives.
-- **PKG installation:** install standard `7F CNT` and PS5 `7F FIH` packages from PS5 storage or NTFS drives.
-- **Archive extraction:** extract ZIP, RAR4/RAR5 and 7z archives, including supported passwords and split archives.
-- **Payload launcher:** send ELF, BIN and JS files to `elfldr` on port `9021`.
-- **Search and viewers:** indexed search, image viewer, text editor and log viewer.
-- **Interface:** controller-friendly navigation, English/Turkish language support and selectable themes. Console is the default theme.
+- **Manage your files:** copy, move, rename, delete and upload files or folders. Use the dual-pane layout or switch between grid and list views.
+- **Use NTFS drives:** clean volumes can be read and written under `/__ntfs/<vol>/`. Dirty or unsupported volumes are kept read-only for safety.
+- **Work with external storage:** open connected USB/NTFS drives, check their real capacity, read diagnostics and eject them safely.
+- **Install PKG files:** install standard `7F CNT` and PS5 `7F FIH` packages directly from PS5 storage or an NTFS drive.
+- **Open archives:** extract ZIP, RAR4/RAR5 and 7z files, including supported passwords and split archives.
+- **Launch payloads:** send ELF, BIN and JS files to `elfldr` on port `9021`.
+- **Find and preview:** search indexed folders, view images, edit small text files and read logs.
+- **Use it your way:** navigate with a controller, choose English or Turkish, and switch themes. Console is the default.
 
 ## Install
 
-Requirements: a jailbroken PS5 and a tool that can send ELF payloads. The usual loader is `elfldr` on port `9021`.
+You need a jailbroken PS5 and a way to send ELF payloads. `elfldr` usually listens on port `9021`.
 
 1. Download `dosyahan.elf` from [Releases](https://github.com/r00tastic/dosyahan/releases).
 2. Send it to the console:
@@ -57,7 +57,7 @@ You can also use [ps5-payload-manager](https://github.com/itsPLK/ps5-payload-man
 
 ## Notes
 
-- Dirty NTFS volumes stay **read-only** until repaired or checked. Dosyahan does not write to a disk that was disconnected during an operation.
+- Dirty NTFS volumes stay **read-only** until repaired or checked. This prevents Dosyahan from writing to a drive that may not be safe.
 - ZIP extraction supports ZipCrypto, not AES-encrypted ZIPs. RAR and 7z passwords work normally.
 - Archives can only be extracted to `/data` and USB/external mounts.
 - The text editor is meant for files up to 5 MB and validates UTF-8 before saving.

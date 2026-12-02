@@ -2,9 +2,9 @@
 
 <p align="center"><img src="docs/logo/dosyahan-mark.png" width="96" height="96" alt="Dosyahan Ember Orb logosu"></p>
 
-Dosyahan, jailbreak yapılmış PS5 konsolları için tarayıcı tabanlı bir dosya yöneticisidir. Dosya aktarımı, NTFS depolama erişimi, arşiv çıkarma, PKG kurulumu ve payload çalıştırma özelliklerini tek ELF payload içinde sunar.
+Dosyahan, jailbreak yapılmış PS5'in için sade bir dosya yöneticisi. Tarayıcıdan açıp konsoldaki, harici diskteki veya bilgisayarındaki dosyaları farklı araçlara ihtiyaç duymadan yönetebilirsin.
 
-Web arayüzü `6006` portunda çalışır. PS5 tarayıcısından veya aynı ağdaki başka bir cihazdan `http://<PS5_IP>:6006/` adresini açın. Uygulama verileri `/data/Dosyahan` altında tutulur.
+Dosyahan; dosya aktarımı, NTFS desteği, arşiv çıkarma, PKG kurulumu ve payload çalıştırmayı tek ELF payload içinde bir araya getirir. Web arayüzünü PS5 tarayıcısından veya aynı ağa bağlı başka bir cihazdan `http://<PS5_IP>:6006/` adresini açarak kullanabilirsin.
 
 **v1.0.0** · PS5 FW **13.60** · [English](README.md)
 
@@ -31,18 +31,18 @@ Web arayüzü `6006` portunda çalışır. PS5 tarayıcısından veya aynı ağd
 
 ## Özellikler
 
-- **Dosya yönetimi:** dosya ve klasörleri görüntüleyin, kopyalayın, taşıyın, yeniden adlandırın, silin veya yükleyin. Çift panel, ızgara/liste görünümü, ilerleme ve iptal desteği içerir.
-- **NTFS desteği:** temiz birimlerde `/__ntfs/<vol>/` altında okuma/yazma. Kirli veya desteklenmeyen birimler salt okunur kalır.
-- **Depolama araçları:** bağlı USB/NTFS birimlerine erişim, kapasite bilgisi, teşhis ekranı ve güvenli çıkarma.
-- **PKG kurulumu:** standart `7F CNT` ve PS5 `7F FIH` paketlerini PS5 depolamasından veya NTFS disklerden kurma.
-- **Arşiv çıkarma:** ZIP, RAR4/RAR5 ve 7z arşivleri; desteklenen parolalar ve parçalı arşivler dahil.
-- **Payload çalıştırma:** ELF, BIN ve JS dosyalarını `9021` portundaki `elfldr`'ye gönderme.
-- **Arama ve görüntüleyiciler:** indeksli arama, görsel görüntüleyici, metin düzenleyici ve günlük görüntüleyici.
-- **Arayüz:** kumanda uyumlu gezinme, Türkçe/İngilizce dil desteği ve seçilebilir temalar. Varsayılan tema Konsol'dur.
+- **Dosyalarını yönet:** kopyala, taşı, yeniden adlandır, sil veya dosya ve klasör yükle. İstersen çift paneli, istersen ızgara ya da liste görünümünü kullan.
+- **NTFS disklerini kullan:** temiz birimler `/__ntfs/<vol>/` altında okunup yazılabilir. Kirli veya desteklenmeyen birimler güvenlik için salt okunur tutulur.
+- **Harici depolamaya eriş:** bağlı USB/NTFS disklerini aç, gerçek kapasitelerini kontrol et, teşhis bilgilerine bak ve güvenli şekilde çıkar.
+- **PKG kur:** standart `7F CNT` ve PS5 `7F FIH` paketlerini doğrudan PS5 depolamasından veya NTFS diskten yükle.
+- **Arşivlerini aç:** ZIP, RAR4/RAR5 ve 7z dosyalarını; desteklenen parolalar ve parçalı arşivlerle birlikte çıkar.
+- **Payload çalıştır:** ELF, BIN ve JS dosyalarını `9021` portundaki `elfldr`'ye gönder.
+- **Ara ve görüntüle:** indekslenmiş klasörlerde ara, görselleri aç, küçük metin dosyalarını düzenle ve günlükleri oku.
+- **Kendine göre kullan:** kumandayla gezin, Türkçe veya İngilizceyi seç ve temayı değiştir. Varsayılan tema Konsol.
 
 ## Kurulum
 
-Gereksinimler: jailbreak yapılmış bir PS5 ve ELF payload gönderebilen bir araç. Yaygın seçenek `9021` portundaki `elfldr`'dir.
+Jailbreak yapılmış bir PS5'in ve ELF payload gönderebileceğin bir araç olması yeterli. `elfldr` genellikle `9021` portunu kullanır.
 
 1. [Releases](https://github.com/r00tastic/dosyahan/releases) sayfasından `dosyahan.elf` dosyasını indir.
 2. Konsola gönder:
@@ -57,7 +57,7 @@ Gereksinimler: jailbreak yapılmış bir PS5 ve ELF payload gönderebilen bir ar
 
 ## Notlar
 
-- Kirli NTFS birimleri onarılana veya kontrol edilene kadar **salt okunur** kalır. Dosyahan, işlem sırasında bağlantısı kesilen diske yazmaz.
+- Kirli NTFS birimleri onarılana veya kontrol edilene kadar **salt okunur** kalır. Böylece güvenli olmayan bir diske yanlışlıkla yazılmaz.
 - ZIP çıkarma ZipCrypto destekler; AES ile şifrelenmiş ZIP dosyaları açılmaz. RAR ve 7z parolaları normal çalışır.
 - Arşivler yalnızca `/data` ve USB/harici disk bağlantılarına çıkarılabilir.
 - Metin düzenleyici en fazla 5 MB dosyalar içindir ve kaydetmeden önce UTF-8 doğrular.
