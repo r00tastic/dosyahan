@@ -2,9 +2,9 @@
 
 <p align="center"><img src="docs/logo/dosyahan-mark.png" width="96" height="96" alt="Dosyahan Ember Orb logosu"></p>
 
-Jailbreak yapılmış PS5 konsolları için tarayıcı arayüzlü dosya yöneticisi. Dosyaları bilgisayardan, telefondan veya konsolun kendisinden yönetmek için tasarlandı. NTFS okuma/yazma, arşiv çıkarma, PKG kurulumu ve payload çalıştırmayı tek payload içinde toplar.
+Dosyahan, jailbreak yapılmış PS5 konsolları için tarayıcı tabanlı bir dosya yöneticisidir. Dosya aktarımı, NTFS depolama erişimi, arşiv çıkarma, PKG kurulumu ve payload çalıştırma özelliklerini tek ELF payload içinde sunar.
 
-Dosyahan `6006` portunda bir HTTP sunucusu açar. PS5 tarayıcısından veya aynı ağdaki herhangi bir cihazdan `http://<PS5_IP>:6006/` adresine girerek kullanabilirsin. Payload ayrıca ana ekrana `DOSY00001` Media tile'ını ekler veya yeniler. Günlükler, arama verileri ve kısayollar `/data/Dosyahan` altında tutulur.
+Web arayüzü `6006` portunda çalışır. PS5 tarayıcısından veya aynı ağdaki başka bir cihazdan `http://<PS5_IP>:6006/` adresini açın. Uygulama verileri `/data/Dosyahan` altında tutulur.
 
 **v1.0.0** · PS5 FW **13.60** · [English](README.md)
 
@@ -31,21 +31,18 @@ Dosyahan `6006` portunda bir HTTP sunucusu açar. PS5 tarayıcısından veya ayn
 
 ## Özellikler
 
-- **Dosya yönetimi:** gezin, kopyala, taşı, yeniden adlandır, sil, klasör oluştur; dosya veya klasör yükle. Çift panel, ızgara/liste görünümü, ilerleme ve iptal.
-- **NTFS:** temiz birimler `/__ntfs/<vol>/…` altında okuma/yazma açılır. Kirli veya desteklenmeyen birimler salt okunur kalır.
-- **NTFS teşhisi:** yazma engeli artık ayrı açıklanır: kirli bayrak (Fast Startup, hazırda bekletme veya güvenli olmayan çıkarma) ya da birimin salt okunur açılması (başka uygulama, USB adaptörü veya yazma koruması).
-- **Bağlı depolama:** Dosyalar araç çubuğu, takılı NTFS/USB birimini aktif panele getirir; çift panelde ikinci panele açar.
-- **Güvenli çıkar:** bekleyen NTFS yazmalarını diske aktarır ve aygıtı bırakır. Birim, yeniden tarama veya yeniden takma olmadan listede görünmez.
-- **PKG kurulumu:** standart `7F CNT` ve PS5 sahte `7F FIH` paketlerini PS5 deposundan veya NTFS diskten gömülü worker ile kur. İkinci bir ELF gerekmez.
-- **Arşivler:** ZIP, RAR4/RAR5 ve 7z çıkar; parolalar ve parçalı arşivler dahil. Çıktı `/data` veya USB'ye gider.
-- **Payloadlar:** dosya listesinden ELF/BIN/JS dosyalarını `9021` portundaki elfldr'ye gönder.
-- **Arama:** yararlı bağlantı noktalarını bir kez indeksle, sonra `Ctrl+K` ile eşleşmeleri vurgulanmış şekilde ara.
-- **Görüntüleyiciler:** görseller (kaydır, yakınlaştır, döndür), küçük bir metin düzenleyici ve günlük görüntüleyici.
-- **Sistem:** depolama, servis durumu, NTFS teşhisi ve günlükler.
+- **Dosya yönetimi:** dosya ve klasörleri görüntüleyin, kopyalayın, taşıyın, yeniden adlandırın, silin veya yükleyin. Çift panel, ızgara/liste görünümü, ilerleme ve iptal desteği içerir.
+- **NTFS desteği:** temiz birimlerde `/__ntfs/<vol>/` altında okuma/yazma. Kirli veya desteklenmeyen birimler salt okunur kalır.
+- **Depolama araçları:** bağlı USB/NTFS birimlerine erişim, kapasite bilgisi, teşhis ekranı ve güvenli çıkarma.
+- **PKG kurulumu:** standart `7F CNT` ve PS5 `7F FIH` paketlerini PS5 depolamasından veya NTFS disklerden kurma.
+- **Arşiv çıkarma:** ZIP, RAR4/RAR5 ve 7z arşivleri; desteklenen parolalar ve parçalı arşivler dahil.
+- **Payload çalıştırma:** ELF, BIN ve JS dosyalarını `9021` portundaki `elfldr`'ye gönderme.
+- **Arama ve görüntüleyiciler:** indeksli arama, görsel görüntüleyici, metin düzenleyici ve günlük görüntüleyici.
+- **Arayüz:** kumanda uyumlu gezinme, Türkçe/İngilizce dil desteği ve seçilebilir temalar. Varsayılan tema Konsol'dur.
 
 ## Kurulum
 
-Jailbreak yapılmış bir PS5 ve ELF payload gönderebileceğin bir yöntem gerekir. Genelde elfldr, `9021` portunda çalışır.
+Gereksinimler: jailbreak yapılmış bir PS5 ve ELF payload gönderebilen bir araç. Yaygın seçenek `9021` portundaki `elfldr`'dir.
 
 1. [Releases](https://github.com/r00tastic/dosyahan/releases) sayfasından `dosyahan.elf` dosyasını indir.
 2. Konsola gönder:
@@ -56,11 +53,11 @@ Jailbreak yapılmış bir PS5 ve ELF payload gönderebileceğin bir yöntem gere
 
 3. `http://<PS5_IP>:6006/` adresini aç.
 
-[ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) veya [Blurfer](https://github.com/ItsBlurf/Blurfer) da kullanabilirsin. Dosyahan'ın kendi verileri (günlükler, arama dizini, kısayollar) `/data/Dosyahan` altında kalır.
+[ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) veya [Blurfer](https://github.com/ItsBlurf/Blurfer) da kullanılabilir.
 
 ## Notlar
 
-- Kirli NTFS birimleri, kontrol edilene kadar **salt okunur** kalır. Dosyahan, işlem sırasında çıkarılmış bir diske yazmaz.
+- Kirli NTFS birimleri onarılana veya kontrol edilene kadar **salt okunur** kalır. Dosyahan, işlem sırasında bağlantısı kesilen diske yazmaz.
 - ZIP çıkarma ZipCrypto destekler; AES ile şifrelenmiş ZIP dosyaları açılmaz. RAR ve 7z parolaları normal çalışır.
 - Arşivler yalnızca `/data` ve USB/harici disk bağlantılarına çıkarılabilir.
 - Metin düzenleyici en fazla 5 MB dosyalar içindir ve kaydetmeden önce UTF-8 doğrular.
