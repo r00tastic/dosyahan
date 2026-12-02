@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1eee6'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23d33a2c'/%3E%3C/svg%3E">
+<title>Dosyahan — Overview</title>
+<style>
+  :root{
+    --paper:#f1eee6;
+    --paper-hi:#f7f4ec;
+    --ink:#141414;
+    --muted:#4f4b43;
+    --faint:#6b665d;
+    --red:#d33a2c;
+    --red-ink:#a92a20;
+    --wash:#e7e1d4;
+    --track:#d5cfc1;
+    --rule:rgba(20,20,20,.28);
+    --rule-soft:rgba(20,20,20,.14);
+    --font:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;
+    --nav:clamp(172px,17vw,254px);
+    --pad:clamp(16px,2.1vw,34px);
+    --top:clamp(54px,7.2vh,64px);
+    --bottom:clamp(44px,5.8vh,52px);
+    --micro:clamp(9.5px,.72vw,11px);
+    --mini:clamp(10px,.8vw,12px);
+    --small:clamp(11.5px,.9vw,13.5px);
+    --body:clamp(12.5px,.95vw,14.5px);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;background:var(--paper);color:var(--ink);
+    font-family:var(--font);font-size:var(--body);line-height:1.35;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--red-ink);color:var(--paper)}
+  button,input{font:inherit;color:inherit}
+  button{border-radius:0}
+  [hidden]{display:none!important}
+  .svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+  .icon{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+  .dot{width:6px;height:6px;background:var(--red);display:inline-block;flex:none}
+  .dot.is-active{animation:blink 1.8s ease-in-out infinite}
+  .dot.is-idle{background:transparent;border:1px solid var(--ink);animation:none}
+  .mono-num{font-variant-numeric:tabular-nums}
+
+  /* ── shell ─────────────────────────────────────────────── */
+  .app{
+    height:100vh;height:100dvh;width:100%;
+    display:grid;
+    grid-template-columns:var(--nav) minmax(0,1fr);
+    grid-template-rows:var(--top) minmax(0,1fr) var(--bottom);
+    background:var(--paper);
+  }
+
+  /* ── masthead ──────────────────────────────────────────── */
+  .masthead{
+    grid-column:1/-1;display:grid;grid-template-columns:var(--nav) minmax(0,1fr) auto;
+    align-items:stretch;border-bottom:1.5px solid var(--ink);min-width:0;
+  }
+  .brand{
+    grid-column:1;display:flex;align-items:center;gap:10px;min-width:0;
+    padding:0 clamp(14px,1.5vw,22px);border-right:1.5px solid var(--ink);
+  }
+  .brand-mark{width:13px;height:13px;background:var(--red);flex:none}
+  .brand-name{display:block;font-size:clamp(12px,.95vw,14px);font-weight:700;letter-spacing:.16em;line-height:1.1;white-space:nowrap}
+  .brand-sub{display:block;margin-top:2px;font-size:9px;line-height:1;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .mast-center{
+    grid-column:2;display:flex;align-items:center;gap:12px;min-width:0;padding:0 var(--pad);
+    font-size:var(--micro);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .mast-center i{font-style:normal;color:var(--red-ink)}
+  .mast-right{
+    grid-column:3;justify-self:end;display:flex;align-items:center;gap:clamp(12px,1.5vw,22px);
+    padding:0 clamp(14px,1.8vw,26px);
+    font-size:var(--micro);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+  }
+  .mast-right > * + *{border-left:1px solid var(--rule);padding-left:clamp(12px,1.5vw,22px)}
+  .mast-status{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink)}
+  .mast-status b{font-weight:600}
+  .mast-active{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mast-active b{color:var(--ink);font-weight:600}
+  .mast-clock{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+  /* ── left navigation ───────────────────────────────────── */
+  .nav{
+    grid-column:1;grid-row:2;min-height:0;overflow:hidden;
+    border-right:1.5px solid var(--ink);display:flex;flex-direction:column;
+  }
+  .nav-head{
+    flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0 clamp(12px,1.4vw,20px);border-bottom:1px solid var(--ink);
+    font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  }
+  .nav-list{flex:none;display:flex;flex-direction:column}
+  .nav-item{
+    position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) 15px;align-items:center;gap:8px;
+    height:clamp(50px,6.9vh,60px);width:100%;padding:0 clamp(12px,1.4vw,20px);
+    border:0;border-bottom:1px solid var(--rule-soft);background:transparent;color:var(--ink);
+    text-align:left;cursor:pointer;transition:background .14s,color .14s;
+  }
+  .nav-item .num{font-size:9px;letter-spacing:.07em;color:var(--faint);font-variant-numeric:tabular-nums}
+  .nav-item .label{font-size:clamp(14px,1.18vw,16px);font-weight:500;letter-spacing:-.012em;white-space:nowrap}
+  .nav-item .nav-arrow{width:14px;height:14px;opacity:0;color:var(--paper);transition:opacity .14s}
+  .nav-item:hover{background:var(--wash)}
+  .nav-item.active{background:var(--ink);color:var(--paper)}
+  .nav-item.active .num{color:var(--paper);opacity:.52}
+  .nav-item.active .nav-arrow{opacity:1}
+  .nav-item.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .nav-item.active:hover{background:#242424}
+  .nav-foot{
+    margin-top:auto;flex:none;border-top:1px solid var(--ink);
+    padding:clamp(10px,1.7vh,16px) clamp(12px,1.4vw,20px) clamp(12px,1.8vh,18px);
+    display:flex;flex-direction:column;gap:10px;min-height:0;
+  }
+  .nav-label{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .nav-device{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .nav-device-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+  .nav-device-name{font-size:12px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-device-state{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .nav-device-meta{font-size:9.5px;letter-spacing:.05em;color:var(--faint);white-space:nowrap}
+  .nav-meter{height:4px;background:var(--track);margin-top:3px}
+  .nav-meter i{display:block;height:100%;width:35%;background:var(--ink);position:relative}
+  .nav-meter i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--red)}
+  .rescan{
+    width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--ink);background:transparent;cursor:pointer;
+    font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+    transition:background .14s,color .14s;
+  }
+  .rescan:hover{background:var(--ink);color:var(--paper)}
+  .rescan .icon{width:14px;height:14px}
+
+  /* ── workspace ─────────────────────────────────────────── */
+  .work{
+    grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;
+    padding:clamp(12px,1.8vh,22px) var(--pad) clamp(10px,1.5vh,18px);
+  }
+  .work-head{
+    flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    padding-bottom:clamp(8px,1.2vh,13px);border-bottom:1.5px solid var(--ink);
+    margin-bottom:clamp(10px,1.5vh,16px);min-width:0;
+  }
+  .work-head > div:first-child{min-width:0}
+  .kicker{
+    display:flex;align-items:center;gap:7px;font-size:var(--micro);letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kicker::before{content:"";width:7px;height:7px;background:var(--red);flex:none}
+  .work-head h1{
+    margin:5px 0 0;font-size:clamp(28px,3.45vw,50px);line-height:.88;font-weight:600;
+    letter-spacing:-.045em;white-space:nowrap;
+  }
+  .sec-side{display:flex;align-items:flex-end;gap:clamp(14px,2vw,28px);padding-bottom:2px;flex:none}
+  .sec-meta{
+    max-width:30ch;text-align:right;font-size:var(--mini);line-height:1.5;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  }
+  .sec-index{
+    display:flex;align-items:flex-start;font-size:clamp(26px,2.85vw,40px);line-height:.72;
+    font-weight:500;letter-spacing:-.05em;color:var(--red-ink);font-variant-numeric:tabular-nums;
+  }
+  .sec-index em{font-style:normal;font-size:9px;line-height:1;letter-spacing:.06em;color:var(--faint);margin:2px 0 0 4px}
+
+  .sections{flex:1;min-height:0;position:relative;min-width:0}
+  .section{display:none;height:100%;min-height:0;min-width:0}
+  .section.on{display:block;animation:sectionIn .18s ease-out}
+  #s-overview.on{
+    display:grid;grid-template-columns:minmax(0,1.62fr) minmax(252px,.78fr);
+    gap:clamp(14px,2vw,28px);
+  }
+  #s-files.on{display:flex;flex-direction:column;gap:9px}
+  #s-transfers.on{display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+  #s-storage.on,#s-settings.on{
+    display:grid;gap:clamp(18px,2.4vw,36px);overflow:auto;scrollbar-width:thin;padding-right:2px;
+  }
+  #s-storage.on{grid-template-columns:minmax(0,1.34fr) minmax(274px,.86fr)}
+  #s-settings.on{grid-template-columns:minmax(0,1.06fr) minmax(276px,.86fr)}
+  #s-system.on{display:flex;flex-direction:column;gap:clamp(10px,1.5vh,15px);overflow:auto;scrollbar-width:thin;padding-right:2px}
+  .sys-band{
+    flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);min-width:0;
+  }
+  .sys-band-cell{padding:5px 12px 7px;border-left:1px solid var(--rule-soft);min-width:0}
+  .sys-band-cell:first-child{border-left:0;padding-left:0}
+  .sys-band-cell span{display:block;font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .sys-band-cell b{display:block;margin-top:1px;font-size:clamp(19px,1.9vw,29px);font-weight:500;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sys-band-cell em{display:block;margin-top:2px;font-style:normal;font-size:var(--micro);letter-spacing:.07em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sys-body{
+    flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.16fr);
+    gap:clamp(18px,2.4vw,36px);overflow:auto;scrollbar-width:thin;
+  }
+  .section::-webkit-scrollbar,.file-scroll::-webkit-scrollbar,.side-col::-webkit-scrollbar,.transfer-list::-webkit-scrollbar{width:8px;height:8px}
+  .section::-webkit-scrollbar-track,.file-scroll::-webkit-scrollbar-track,.side-col::-webkit-scrollbar-track,.transfer-list::-webkit-scrollbar-track{background:transparent;border-left:1px solid var(--rule-soft)}
+  .section::-webkit-scrollbar-thumb,.file-scroll::-webkit-scrollbar-thumb,.side-col::-webkit-scrollbar-thumb,.transfer-list::-webkit-scrollbar-thumb{background:var(--ink);border:2px solid var(--paper)}
+  .section::-webkit-scrollbar-thumb:hover{background:var(--red-ink)}
+
+  /* ── overview: device plate ────────────────────────────── */
+  .stage-col{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .device-figure{
+    flex:1;min-height:0;display:flex;flex-direction:column;
+    border:1px solid var(--ink);background:var(--paper);
+  }
+  .fig-head{
+    flex:none;height:clamp(27px,3.5vh,32px);display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:0 10px;border-bottom:1px solid var(--ink);
+    font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    white-space:nowrap;overflow:hidden;
+  }
+  .fig-head b{color:var(--ink);font-weight:600}
+  .fig-state{display:flex;align-items:center;gap:6px;color:var(--ink);flex:none}
+  .fig-canvas{
+    flex:1;min-height:0;position:relative;overflow:hidden;
+    background-image:
+      linear-gradient(to right, rgba(20,20,20,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20,20,20,.07) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .fig-canvas svg{display:block;width:100%;height:100%}
+  .fig-legend{
+    flex:none;min-height:clamp(24px,3.2vh,29px);display:flex;align-items:center;
+    gap:clamp(9px,1.4vw,18px);padding:0 10px;border-top:1px solid var(--rule);
+    font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    white-space:nowrap;overflow:hidden;
+  }
+  .fig-legend span{display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .mark{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:15px;height:15px;margin-right:6px;background:var(--red-ink);color:var(--paper);
+    font-size:9px;font-weight:600;letter-spacing:0;
+  }
+  .preview-bar{
+    flex:none;min-height:clamp(56px,7.3vh,66px);display:flex;align-items:center;justify-content:space-between;
+    gap:12px;padding:7px 10px;border-top:1px solid var(--ink);
+  }
+  .preview-copy{min-width:0}
+  .preview-title{
+    display:block;font-size:var(--micro);font-weight:600;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .preview-title b{color:var(--red-ink);font-weight:600}
+  .preview-note{display:block;margin-top:3px;font-size:var(--micro);line-height:1.3;color:var(--faint)}
+  .seg{display:flex;flex:none}
+  .seg-btn{
+    min-width:clamp(46px,4.2vw,60px);height:44px;padding:0 9px;margin-left:-1px;
+    border:1px solid var(--ink);background:var(--paper);cursor:pointer;
+    font-size:var(--micro);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    transition:background .14s,color .14s;
+  }
+  .seg-btn:first-child{margin-left:0}
+  .seg-btn:hover{background:var(--wash)}
+  .seg-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);position:relative;z-index:1}
+
+  .stage-facts{
+    flex:none;min-height:clamp(58px,7.8vh,74px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    border:1px solid var(--ink);border-top:0;background:var(--paper);min-width:0;
+  }
+  .stage-fact{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;
+    padding:5px 10px;border-left:1px solid var(--rule-soft);
+  }
+  .stage-fact:first-child{border-left:0}
+  .stage-fact span{display:block;font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage-fact b{display:block;margin-top:1px;font-size:clamp(15px,1.6vw,22px);font-weight:500;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage-fact b small{font-size:.5em;font-weight:500;letter-spacing:.02em;color:var(--muted);margin-left:3px}
+  .stage-fact em{display:block;margin-top:2px;font-style:normal;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* SVG technical drawing */
+  .stage-svg{overflow:visible}
+  .stage-svg .svg-micro{font-family:var(--font);font-size:15px;font-weight:500;letter-spacing:1.5px;fill:var(--muted)}
+  .stage-svg .svg-data{font-family:var(--font);font-size:42px;font-weight:600;letter-spacing:-1.5px;fill:var(--ink)}
+  .stage-svg .svg-data-sm{font-family:var(--font);font-size:31px;font-weight:600;letter-spacing:-1px;fill:var(--ink)}
+  .stage-svg .ann-letter{font-family:var(--font);font-size:13px;font-weight:600;fill:var(--paper);text-anchor:middle}
+  .stage-svg .ps5-mark{font-family:var(--font);font-size:10px;font-weight:600;letter-spacing:1.5px;fill:#141414;text-anchor:middle}
+  .stage-svg .device{display:none}
+  .fig-canvas[data-device="ssd"] .device-ssd,
+  .fig-canvas[data-device="hdd"] .device-hdd,
+  .fig-canvas[data-device="usb"] .device-usb{display:block}
+  .cable-flow{animation:cableflow 1.2s linear infinite}
+  .packets{opacity:1}
+  .fig-canvas.is-idle .cable-flow{animation-play-state:paused;opacity:.22}
+  .fig-canvas.is-idle .packets{display:none}
+  .fig-canvas.is-idle .led{animation:none;opacity:.28}
+  .stage-svg .led{animation:blink 1.8s ease-in-out infinite}
+
+  /* ── overview: side summary ────────────────────────────── */
+  .side-col{display:flex;flex-direction:column;gap:clamp(10px,1.5vh,16px);min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
+  .info-block{min-width:0;flex:none}
+  .block-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);
+    font-size:var(--micro);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  }
+  .block-head span:last-child{font-variant-numeric:tabular-nums;color:var(--faint)}
+  .device-title{
+    margin:9px 0 3px;font-size:clamp(22px,2.15vw,31px);line-height:1;
+    font-weight:600;letter-spacing:-.04em;
+  }
+  .device-title span{color:var(--red-ink)}
+  .device-sub{font-size:var(--mini);color:var(--faint);letter-spacing:.03em;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spec-list{border-top:1px solid var(--rule-soft);margin:0}
+  .spec-row{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding:5.5px 0;border-bottom:1px solid var(--rule-soft);
+  }
+  .spec-row dt{font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .spec-row dd{margin:0;text-align:right;font-size:var(--small);font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .state-inline{display:inline-flex;align-items:center;gap:6px}
+  .state-inline::before{content:"";width:5px;height:5px;background:var(--red);flex:none}
+  .usage{margin-top:8px}
+  .usage-bar{height:5px;background:var(--track);position:relative}
+  .usage-bar i{display:block;height:100%;background:var(--ink);position:relative}
+  .usage-bar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .usage-legend{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;font-size:var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums}
+  .usage-legend b{color:var(--ink);font-weight:600}
+
+  .activity-block{flex:1;display:flex;flex-direction:column;min-height:0}
+  .activity-block .block-head{margin-bottom:0}
+  .linkline{
+    display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--rule-soft);
+    font-size:var(--micro);letter-spacing:.07em;text-transform:uppercase;min-width:0;
+  }
+  .linkline b{font-weight:600;letter-spacing:.09em;white-space:nowrap}
+  .linkline .linkline-detail{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .linkline .speed{margin-left:auto;font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ov-transfer{padding:6px 0 7px;border-bottom:1px solid var(--rule-soft)}
+  .ov-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+  .ov-name{font-size:var(--mini);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .ov-pct{font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+  .ov-bar{height:3px;background:var(--track);margin:5px 0 4px}
+  .ov-bar i{display:block;height:100%;background:var(--ink);position:relative;transition:width .5s linear}
+  .ov-bar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--red)}
+  .ov-meta{display:flex;align-items:center;gap:8px;font-size:var(--micro);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums;min-width:0}
+  .ov-state{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
+  .ov-transfer.is-paused .ov-bar i{background:var(--faint)}
+  .ov-transfer.is-paused .ov-bar i::after{background:transparent}
+  .ov-transfer.is-paused .ov-state{color:var(--red-ink)}
+  .ov-transfer.is-cancelled .ov-bar i{background:transparent;border:1px solid var(--rule)}
+  .ov-transfer.is-cancelled .ov-bar i::after{background:transparent}
+  .ov-transfer.is-cancelled .ov-name,.ov-transfer.is-cancelled .ov-pct{color:var(--faint)}
+  .ov-transfer.is-cancelled .ov-state{color:var(--faint)}
+  .manage-link{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;
+    min-height:44px;padding:8px 0 0;border:0;border-top:1px solid var(--rule-soft);
+    background:transparent;cursor:pointer;font-size:var(--micro);font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+  }
+  .manage-link:hover{color:var(--red-ink)}
+  .manage-link .icon{width:14px;height:14px}
+
+  /* ── files ─────────────────────────────────────────────── */
+  .files-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+  .path{display:flex;align-items:center;gap:7px;min-width:0;font-size:var(--small)}
+  .path-label{font-size:var(--micro);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .path span{white-space:nowrap}
+  .path i{font-style:normal;color:var(--red-ink);font-weight:600}
+  .path b{font-weight:600;white-space:nowrap}
+  .path small{font-size:var(--micro);color:var(--faint);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search{
+    flex:none;width:clamp(236px,28vw,370px);height:46px;display:flex;align-items:center;gap:9px;
+    padding:0 11px;border:1px solid var(--ink);background:var(--paper);
+  }
+  .search:focus-within{outline:2px solid var(--red);outline-offset:2px}
+  .search .icon{width:16px;height:16px;color:var(--muted)}
+  .search input{
+    flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;
+    font-size:var(--small);letter-spacing:.01em;
+  }
+  .search input::placeholder{color:var(--faint)}
+  .search kbd{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border:1px solid var(--rule);font-family:var(--font);
+    font-size:10px;color:var(--faint);background:transparent;
+  }
+  .file-body{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .file-head,.file-row{
+    display:grid;grid-template-columns:38px minmax(0,1fr) 72px 88px 112px;
+    gap:10px;align-items:center;padding:0 9px;min-width:0;
+  }
+  .file-head{
+    flex:none;height:30px;border-bottom:1px solid var(--rule);
+    font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  }
+  .file-head span:last-child,.file-head span:nth-child(4){text-align:right}
+  .file-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  .file-row{
+    width:100%;height:44px;border:0;border-bottom:1px solid var(--rule-soft);
+    background:transparent;text-align:left;cursor:pointer;color:var(--ink);
+    transition:background .12s,color .12s;position:relative;
+  }
+  .file-row:hover{background:var(--wash)}
+  .file-row.selected{background:var(--ink);color:var(--paper)}
+  .file-row.selected::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .file-icon{display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .file-icon .icon{width:18px;height:18px}
+  .file-row.selected .file-icon{color:var(--red)}
+  .file-name{font-size:var(--small);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .file-type{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .file-size,.file-date{font-size:var(--micro);letter-spacing:.03em;color:var(--faint);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .file-row.selected .file-type,.file-row.selected .file-size,.file-row.selected .file-date{color:rgba(241,238,230,.68)}
+  .empty{
+    min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:24px;text-align:center;border-bottom:1px solid var(--rule-soft);
+  }
+  .empty b{font-size:clamp(18px,2vw,26px);font-weight:600;letter-spacing:-.02em}
+  .empty span{font-size:var(--mini);color:var(--faint);max-width:44ch}
+  .empty .btn{margin-top:8px}
+  .files-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    min-height:32px;border-top:1px solid var(--ink);padding-top:7px;
+    font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  }
+  .files-foot b{color:var(--ink);font-weight:600}
+  .files-foot .sel-status{color:var(--ink)}
+
+  /* ── transfers ─────────────────────────────────────────── */
+  .link-strip{
+    flex:none;display:flex;align-items:center;gap:8px;padding:7px 0;
+    border-bottom:1px solid var(--rule);font-size:var(--micro);
+    letter-spacing:.08em;text-transform:uppercase;min-width:0;
+  }
+  .link-strip b{font-weight:600;white-space:nowrap}
+  .link-strip .link-detail{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .link-strip .speed{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .q-strip{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1.5px solid var(--ink)}
+  .q-cell{padding:7px 12px;border-left:1px solid var(--rule-soft);min-width:0}
+  .q-cell:first-child{border-left:0;padding-left:0}
+  .q-cell span{display:block;font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .q-cell b{display:block;margin-top:2px;font-size:clamp(16px,1.65vw,23px);font-weight:500;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .q-cell b small{font-size:.48em;font-weight:500;letter-spacing:.03em;color:var(--muted);margin-left:3px}
+  .transfer-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  .transfer{padding:clamp(9px,1.4vh,15px) 0 clamp(10px,1.5vh,16px);border-bottom:1px solid var(--ink);min-width:0}
+  .tr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0}
+  .tr-title{display:flex;gap:12px;min-width:0}
+  .tr-index{flex:none;font-size:9px;letter-spacing:.08em;color:var(--faint);padding-top:4px;font-variant-numeric:tabular-nums}
+  .tr-title-copy{min-width:0}
+  .tr-name{
+    margin:0;font-size:clamp(15px,1.28vw,18px);font-weight:600;letter-spacing:-.012em;
+    line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tr-sub{display:flex;align-items:center;gap:9px;margin-top:4px;min-width:0;flex-wrap:wrap}
+  .tr-path{font-size:var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .state-tag{
+    display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);padding:2px 5px;
+    font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .state-tag::before{content:"";width:4px;height:4px;background:var(--red);flex:none}
+  .transfer.is-paused .state-tag::before{background:transparent;border:1px solid var(--muted)}
+  .transfer.is-cancelled .state-tag{color:var(--red-ink);border-color:var(--red-ink)}
+  .transfer.is-cancelled .state-tag::before{background:var(--red-ink)}
+  .tr-readout{display:flex;align-items:flex-start;flex:none;line-height:.8}
+  .tr-pct{font-size:clamp(28px,2.9vw,42px);font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .tr-pct-sign{font-size:var(--mini);font-weight:600;color:var(--faint);margin:2px 0 0 2px}
+  .tr-bar{height:7px;background:var(--track);margin:10px 0 8px;position:relative}
+  .tr-fill{display:block;height:100%;background:var(--ink);position:relative;transition:width .5s linear}
+  .tr-fill::after{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .transfer.is-paused .tr-fill{background:var(--faint)}
+  .transfer.is-paused .tr-fill::after{background:transparent}
+  .transfer.is-cancelled .tr-fill{background:transparent;border:1px solid var(--rule)}
+  .transfer.is-cancelled .tr-fill::after{background:transparent}
+  .transfer.is-cancelled .tr-name{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+  .transfer.is-cancelled .tr-pct{color:var(--faint)}
+  .tr-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .tr-stats{display:flex;align-items:flex-start;gap:clamp(12px,2vw,26px);flex-wrap:wrap;min-width:0}
+  .tr-stats > span{min-width:0}
+  .tr-stats em{display:block;font-style:normal;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:1px}
+  .tr-stats b{font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tr-actions{display:flex;gap:7px;flex:none}
+  .tr-actions .btn{min-width:clamp(76px,7vw,98px)}
+  .telemetry{flex:none;padding:7px 0 5px;border-bottom:1px solid var(--rule);min-width:0}
+  .telemetry-head{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);min-width:0}
+  .telemetry-title{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
+  .telemetry-title .dot{width:5px;height:5px}
+  .telemetry-stats{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--faint)}
+  .telemetry-stats b{color:var(--ink);font-weight:600}
+  .telemetry-stats span{margin:0 6px;color:var(--rule)}
+  .telemetry-chart{
+    height:clamp(38px,5.2vh,52px);margin-top:5px;position:relative;
+    border-bottom:1px solid var(--ink);
+    background-image:
+      linear-gradient(to top, transparent calc(50% - .5px), var(--rule-soft) calc(50% - .5px), var(--rule-soft) calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to right, var(--rule-soft) 1px, transparent 1px);
+    background-size:100% 100%,25% 100%;
+  }
+  .telemetry-bars{height:100%;display:flex;align-items:flex-end;gap:2px;position:relative}
+  .telemetry-bars i{display:block;flex:1;min-width:1px;background:var(--ink);height:2%;transition:height .45s linear;min-height:2px}
+  .telemetry-bars i.now{background:var(--red)}
+  .telemetry-axis{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums}
+  .queue-row{
+    flex:none;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--rule);
+    font-size:var(--mini);color:var(--muted);min-width:0;
+  }
+  .queue-label{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+  .queue-label::before{content:"";width:5px;height:5px;background:var(--red)}
+  .queue-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .queue-size{font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+
+  /* ── buttons ───────────────────────────────────────────── */
+  .btn{
+    min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:0 15px;border:1px solid var(--ink);background:transparent;color:var(--ink);
+    font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+    transition:background .14s,color .14s,border-color .14s;white-space:nowrap;
+  }
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:var(--red-ink);border-color:var(--red-ink);color:var(--paper)}
+  .btn.danger:hover{background:var(--red-ink);border-color:var(--red-ink);color:var(--paper)}
+  .btn:disabled{opacity:.34;pointer-events:none;background:transparent;color:var(--ink);border-color:var(--rule)}
+  .btn.wide{width:100%}
+  .btn .icon{width:15px;height:15px}
+
+  /* ── storage ───────────────────────────────────────────── */
+  .volumes{display:flex;flex-direction:column;gap:clamp(13px,1.9vh,20px);min-width:0;min-height:0}
+  .volume{border-top:1.5px solid var(--ink);padding-top:8px;min-width:0}
+  .vol-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--micro);letter-spacing:.11em;text-transform:uppercase;color:var(--faint);min-width:0}
+  .vol-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px;min-width:0}
+  .vol-title{margin:0;font-size:clamp(15px,1.35vw,19px);font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vol-state{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+  .vol-state::before{content:"";width:5px;height:5px;background:var(--red)}
+  .vol-readout{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:5px}
+  .vol-cap{font-size:clamp(29px,2.9vw,44px);font-weight:500;line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vol-cap small{font-size:.32em;font-weight:500;letter-spacing:.07em;color:var(--muted);margin-left:4px}
+  .vol-pct{font-size:var(--mini);letter-spacing:.07em;text-transform:uppercase;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .vol-bar{height:7px;background:var(--track);margin:8px 0 6px;position:relative}
+  .vol-bar i{display:block;height:100%;background:var(--ink);position:relative}
+  .vol-bar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--red)}
+  .vol-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+  .vol-stat{padding:5px 0 5px 10px;border-left:1px solid var(--rule-soft);min-width:0}
+  .vol-stat:first-child{border-left:0;padding-left:0}
+  .vol-stat span{display:block;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .vol-stat b{display:block;margin-top:1px;font-size:var(--mini);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vol-meta{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:5px;font-size:var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);min-width:0}
+  .vol-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vol-meta b{color:var(--muted);font-weight:500}
+
+  .panel{border:1px solid var(--ink);min-width:0;display:flex;flex-direction:column;align-self:start}
+  .panel-head{
+    min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0 11px;background:var(--ink);color:var(--paper);
+    font-size:var(--micro);font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .panel-head small{font-size:9px;letter-spacing:.09em;font-weight:500;opacity:.72}
+  .diag-inner{padding:11px}
+  .diag-hero{border-bottom:1px solid var(--rule);padding-bottom:9px}
+  .diag-hero span{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint)}
+  .diag-hero b{display:block;margin-top:2px;font-size:clamp(23px,2.3vw,33px);font-weight:500;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .diag-hero small{display:block;margin-top:4px;font-size:var(--micro);letter-spacing:.03em;color:var(--faint)}
+  .diag-list{margin:0}
+  .diag-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule-soft)}
+  .diag-row dt{font-size:var(--micro);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .diag-row dd{margin:0;font-size:var(--mini);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .diag-panel .btn{margin-top:11px}
+  .diag-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;font-size:var(--micro);letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-variant-numeric:tabular-nums}
+  .diag-foot b{color:var(--muted);font-weight:600}
+
+  /* ── system ────────────────────────────────────────────── */
+  .sys-col{min-width:0;display:flex;flex-direction:column}
+  .group-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-bottom:2px;
+    font-size:var(--micro);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  }
+  .group-head span:last-child{color:var(--faint);font-weight:500}
+  .spec-row2{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--rule-soft);min-width:0}
+  .spec-row2 span{font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .spec-row2 b{font-size:var(--small);font-weight:500;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spec-row2 b .ok{display:inline-flex;align-items:center;gap:6px}
+  .spec-row2 b .ok::before{content:"";width:5px;height:5px;background:var(--red)}
+  .sys-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .sys-actions .btn{flex:1;min-width:130px}
+  .uptime-block{margin-top:auto;border-top:1.5px solid var(--ink);padding-top:7px}
+  .uptime-block span{display:block;font-size:var(--micro);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .uptime-block b{display:block;margin-top:2px;font-size:clamp(27px,2.8vw,40px);font-weight:500;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .uptime-block em{display:block;margin-top:4px;font-style:normal;font-size:var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .log-panel{border:1px solid var(--ink);display:flex;flex-direction:column;min-width:0;align-self:stretch;height:100%}
+  .log-head{min-height:46px;display:flex;align-items:stretch;justify-content:space-between;gap:10px;padding-left:11px;background:var(--ink);color:var(--paper);font-size:var(--micro);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .log-head > span{display:flex;align-items:center;gap:8px}
+  .log-head small{font-size:9px;font-weight:500;letter-spacing:.07em;opacity:.7}
+  .refresh-btn{
+    min-width:104px;height:44px;margin:1px;padding:0 9px;border:0;background:transparent;
+    color:var(--paper);display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;
+  }
+  .refresh-btn:hover{background:var(--red-ink)}
+  .refresh-btn .icon{width:14px;height:14px}
+  .log-list{flex:1;padding:0 11px;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column}
+  .log-row{flex:1;min-height:34px;display:grid;grid-template-columns:54px 44px minmax(0,1fr);gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule-soft);min-width:0}
+  .log-time{font-size:var(--micro);letter-spacing:.02em;color:var(--faint);font-variant-numeric:tabular-nums}
+  .log-level{font-size:9px;font-weight:600;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}
+  .log-level.warn{color:var(--red-ink)}
+  .log-level.ok{color:var(--ink)}
+  .log-msg{font-size:var(--mini);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .log-msg b{font-weight:600}
+  .log-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px;border-top:1px solid var(--rule);font-size:var(--micro);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+
+  /* ── settings ──────────────────────────────────────────── */
+  .settings-col{min-width:0;display:flex;flex-direction:column}
+  .set-list{border-top:1.5px solid var(--ink)}
+  .set-row{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px;
+    padding:7px 0;border-bottom:1px solid var(--rule-soft);min-width:0;
+  }
+  .set-copy{min-width:0}
+  .set-copy b{display:block;font-size:var(--small);font-weight:600;letter-spacing:.005em}
+  .set-copy span{display:block;margin-top:2px;font-size:var(--micro);line-height:1.35;color:var(--faint)}
+  .switch{
+    flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:76px;
+    padding:0;border:0;background:transparent;cursor:pointer;justify-content:flex-end;
+  }
+  .switch-track{position:relative;display:block;width:46px;height:26px;border:1.5px solid var(--ink)}
+  .switch-knob{position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--ink);transition:left .14s,background .14s}
+  .switch[aria-checked="true"] .switch-track{background:var(--ink)}
+  .switch[aria-checked="true"] .switch-knob{left:24px;background:var(--paper)}
+  .switch[aria-checked="true"] .switch-knob::after{content:"";position:absolute;inset:5px;background:var(--red)}
+  .switch-text{width:22px;text-align:left;font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+  .switch:hover .switch-track{border-color:var(--red-ink)}
+  .settings-side{display:flex;flex-direction:column;gap:clamp(10px,1.4vh,14px);min-width:0;min-height:0;align-self:stretch}
+  .readout{border:1px solid var(--ink);align-self:start;min-width:0;flex:none;width:100%}
+  .readout-rows{padding:0 11px}
+  .readout-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6.5px 0;border-bottom:1px solid var(--rule-soft);min-width:0}
+  .readout-row span{font-size:var(--micro);letter-spacing:.09em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .readout-row b{font-size:var(--mini);font-weight:500;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .settings-note{margin:8px 0 0;max-width:48ch;font-size:var(--micro);line-height:1.5;color:var(--faint)}
+  .settings-col .settings-note{max-width:none}
+  .controller-panel{margin-top:8px;flex:1;min-height:138px;border:1px solid var(--ink);display:flex;flex-direction:column;min-width:0}
+  .controller-panel .panel-head{min-height:36px;flex:none}
+  .controller-rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:3px 11px}
+  .ctrl-row{flex:1;min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule-soft)}
+  .ctrl-row:last-child{border-bottom:0}
+  .ctrl-keys{display:flex;align-items:center;gap:3px;color:var(--ink);flex:none}
+  .ctrl-keys .key{width:22px;height:22px;font-size:11px}
+  .ctrl-keys .pad-glyph{width:22px;height:22px}
+  .ctrl-row b{font-size:var(--mini);font-weight:500;letter-spacing:.02em;color:var(--muted);text-align:right}
+  .ctrl-esc{width:auto!important;min-width:40px;padding:0 7px;font-size:9px!important;letter-spacing:.06em;text-transform:uppercase}
+  .reset-row{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .reset-row .btn{flex:1;min-width:130px}
+  .config-panel{
+    flex:1;min-height:150px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  }
+  .config-panel .panel-head{border-bottom:1px solid rgba(241,238,230,.22);flex:none}
+  .config-panel .panel-head small{opacity:.7}
+  .config-panel pre{
+    flex:1;min-height:0;margin:0;padding:10px 11px;overflow:auto;scrollbar-width:thin;
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:clamp(10px,.78vw,11.5px);line-height:1.6;letter-spacing:.01em;
+    white-space:pre;color:var(--paper);
+  }
+  .config-panel pre .cfg-key{color:rgba(241,238,230,.58)}
+  .config-panel pre .cfg-str{color:var(--paper)}
+  .config-panel pre .cfg-true{color:#ffb0a8}
+  .config-panel pre .cfg-false{color:rgba(241,238,230,.5)}
+  .config-foot{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 11px;border-top:1px solid rgba(241,238,230,.22);
+    font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;color:rgba(241,238,230,.55);
+    font-variant-numeric:tabular-nums;
+  }
+  .config-foot b{color:var(--paper);font-weight:500}
+
+  /* ── status bar ────────────────────────────────────────── */
+  .statusbar{
+    grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;gap:16px;padding:0 var(--pad);border-top:1.5px solid var(--ink);
+    background:var(--paper);font-size:var(--micro);letter-spacing:.08em;text-transform:uppercase;
+    min-width:0;
+  }
+  .status-left{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+  .status-left b{font-weight:600;letter-spacing:.1em}
+  .status-detail{color:var(--faint);overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .status-speed{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .hint{display:flex;align-items:center;justify-content:center;gap:13px;white-space:nowrap}
+  .hint-item{display:flex;align-items:center;gap:5px;color:var(--muted)}
+  .hint-item b{font-weight:600;color:var(--ink);letter-spacing:.06em}
+  .hint-dpad{font-size:8.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);margin-right:1px}
+  .keys{display:inline-flex;gap:2px}
+  .key{
+    display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+    border:1px solid var(--ink);font-size:11px;line-height:1;color:var(--ink);background:transparent;
+  }
+  .pad-glyph{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;flex:none}
+  .status-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .status-right b{color:var(--ink);font-weight:600}
+  .status-mode{border-left:1px solid var(--rule);padding-left:9px;margin-left:1px}
+
+  /* ── focus ─────────────────────────────────────────────── */
+  [data-nav]{outline:none}
+  [data-nav]:focus-visible,
+  body.using-keys [data-nav]:focus{outline:2px solid var(--red);outline-offset:2px}
+  .nav-item:focus-visible,
+  body.using-keys .nav-item:focus{outline-offset:-4px}
+  .file-row:focus-visible,
+  body.using-keys .file-row:focus{outline-offset:-3px}
+  .search input:focus-visible,
+  body.using-keys .search input:focus{outline:none}
+  .search:focus-within{outline:2px solid var(--red);outline-offset:2px}
+  .switch:focus-visible,
+  body.using-keys .switch:focus{outline-offset:3px}
+  .seg-btn:focus-visible,
+  body.using-keys .seg-btn:focus{outline-offset:2px;z-index:2}
+
+  /* ── toast ─────────────────────────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(var(--bottom) + 14px);z-index:80;
+    max-width:min(78vw,560px);padding:11px 15px 11px 13px;border:1px solid var(--ink);border-left:4px solid var(--red);
+    background:var(--ink);color:var(--paper);font-size:var(--mini);letter-spacing:.02em;
+    opacity:0;transform:translate(-50%,8px);pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes cableflow{to{stroke-dashoffset:-60}}
+  @keyframes sectionIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ── responsive ────────────────────────────────────────── */
+  @media (max-width:1180px){
+    .status-mode{display:none}
+    .file-head,.file-row{grid-template-columns:36px minmax(0,1fr) 64px 82px 104px;gap:8px}
+    .tr-stats{gap:14px}
+  }
+  @media (max-width:1060px){
+    :root{--pad:clamp(14px,1.8vw,20px)}
+    .status-detail{display:none}
+    #s-overview.on{grid-template-columns:minmax(0,1fr) minmax(252px,.64fr)}
+    #s-storage.on{grid-template-columns:minmax(0,1.25fr) minmax(264px,.85fr)}
+    #s-settings.on{grid-template-columns:minmax(0,1fr) minmax(264px,.82fr)}
+    .preview-note{max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .file-type{display:none}
+    .file-head span:nth-child(3){display:none}
+    .file-head,.file-row{grid-template-columns:36px minmax(0,1fr) 82px 104px}
+    .file-head span:nth-child(4),.file-head span:nth-child(5){text-align:right}
+    .file-size{text-align:right}
+  }
+  @media (max-width:1010px){
+    .brand-sub{display:none}
+    .mast-right{gap:12px}
+    .mast-right > * + *{padding-left:12px}
+    .hint{gap:10px}
+    .status-left .status-speed{display:none}
+    .preview-title{white-space:normal;line-height:1.25}
+    .fig-legend{gap:9px}
+    .fig-legend span:last-child{display:none}
+  }
+  @media (max-height:760px){
+    .nav-item{height:50px}
+    .nav-foot{padding-top:9px;padding-bottom:10px;gap:7px}
+    .nav-meter{display:none}
+    .work{padding-top:10px;padding-bottom:9px}
+    .work-head{padding-bottom:8px;margin-bottom:10px}
+    .work-head h1{font-size:clamp(27px,3.25vw,40px)}
+    .fig-head{height:26px}
+    .fig-legend{min-height:23px}
+    .preview-bar{min-height:56px;padding-top:5px;padding-bottom:5px}
+    .stage-facts{min-height:62px}
+    .device-title{margin-top:7px}
+    .spec-row{padding:5px 0}
+    .device-sub{margin-bottom:6px}
+    .transfer{padding:9px 0 10px}
+    .tr-bar{margin:8px 0 7px}
+    .set-row{min-height:55px}
+    .readout-row{padding:5.5px 0}
+  }
+  @media (max-height:720px){
+    .brand-sub{display:none}
+    .nav-item{height:47px}
+    .nav-head{height:29px}
+    .nav-foot{gap:6px;padding-top:7px;padding-bottom:8px}
+    .fig-legend{min-height:21px}
+    .preview-bar{min-height:52px}
+    .stage-facts{min-height:58px}
+    .q-cell{padding-top:5px;padding-bottom:5px}
+    .q-cell b{font-size:16px}
+    .transfer{padding:7px 0 8px}
+    .tr-foot{gap:10px}
+    .tr-stats{gap:12px}
+    .set-row{min-height:52px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+    .section.on{animation:none}
+    .cable-flow{animation:none!important;opacity:.55}
+    .packets{display:none}
+    .stage-svg .led{animation:none}
+    .dot.is-active{animation:none}
+    .tr-fill,.ov-bar i{transition:none}
+    .telemetry-bars i{transition:none}
+    .toast{transition:none}
+  }
+  body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  body.reduce-motion .section.on{animation:none}
+  body.reduce-motion .cable-flow{animation:none!important;opacity:.55}
+  body.reduce-motion .packets{display:none}
+  body.reduce-motion .stage-svg .led{animation:none}
+  body.reduce-motion .dot.is-active{animation:none}
+  body.reduce-motion .tr-fill,body.reduce-motion .ov-bar i{transition:none}
+  body.reduce-motion .telemetry-bars i{transition:none}
+  body.reduce-motion .toast{transition:none}
+</style>
+</head>
+<body>
+
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v11H3z"/><path d="M3 10.5h18"/></symbol>
+  <symbol id="i-transfers" viewBox="0 0 24 24"><path d="M4 7h14l-3-3"/><path d="M20 17H6l3 3"/><path d="M18 7h2"/><path d="M4 17h2"/></symbol>
+  <symbol id="i-storage" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><circle cx="13.5" cy="12" r="3.2"/><path d="M7 9h2M7 12h2M7 15h2"/></symbol>
+  <symbol id="i-system" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 2.5v4M14.5 2.5v4M9.5 17.5v4M14.5 17.5v4M2.5 9.5h4M2.5 14.5h4M17.5 9.5h4M17.5 14.5h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><path d="M15 5v4M9 10v4M15 15v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v11H3z"/><path d="M3 10.5h18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 15h6M9 18h4"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 4h16v5H4z"/><path d="M5 9h14v11H5z"/><path d="M10 13h4"/><path d="M10 17h4"/></symbol>
+  <symbol id="i-pkg" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/><path d="M8 5l8 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.1 6"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9 17H3z"/><path d="M12 9v5"/><path d="M12 17.5v.5"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <span class="brand-name">DOSYAHAN</span>
+        <span class="brand-sub">PS5 File Manager</span>
+      </div>
+    </div>
+    <div class="mast-center" aria-label="Application information">
+      <span>PS5 Device Manager</span><i>/</i><span>FW 13.60</span><i>/</i><span>Port 6006</span>
+    </div>
+    <div class="mast-right">
+      <span class="mast-status"><span class="dot" aria-hidden="true"></span><b>System online</b></span>
+      <span class="mast-active"><b id="mastActive">2</b> active</span>
+      <span class="mast-clock" id="clock">02 Dec 2026 · 14:32:08</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Dosyahan sections">
+    <div class="nav-head"><span>Index</span><span>Sections 06</span></div>
+    <div class="nav-list">
+      <button type="button" class="nav-item active" data-nav data-section="overview" data-kicker="01 / Device overview" data-meta="USB SSD · 4 TB · NTFS" data-index="01" aria-current="page">
+        <span class="num">01</span><span class="label">Overview</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav data-section="files" data-kicker="02 / Volume browser" data-meta="/mnt/usb0/PS5" data-index="02">
+        <span class="num">02</span><span class="label">Files</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav data-section="transfers" data-kicker="03 / Queue control" data-meta="2 active · 1 queued" data-index="03">
+        <span class="num">03</span><span class="label">Transfers</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav data-section="storage" data-kicker="04 / Volume &amp; diagnostics" data-meta="2 volumes · healthy" data-index="04">
+        <span class="num">04</span><span class="label">Storage</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav data-section="system" data-kicker="05 / Console &amp; log" data-meta="FW 13.60 · port 6006" data-index="05">
+        <span class="num">05</span><span class="label">System</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-nav data-section="settings" data-kicker="06 / Preferences" data-meta="Session configuration" data-index="06">
+        <span class="num">06</span><span class="label">Settings</span>
+        <svg class="icon nav-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
+    <div class="nav-foot">
+      <div class="nav-label">Detected / 01</div>
+      <div class="nav-device">
+        <div class="nav-device-row">
+          <span class="nav-device-name">USB SSD</span>
+          <span class="nav-device-state"><span class="dot" aria-hidden="true"></span>R/W</span>
+        </div>
+        <span class="nav-device-meta">Samsung T7 · NTFS · 4 TB</span>
+        <div class="nav-meter" aria-hidden="true"><i></i></div>
+      </div>
+      <button type="button" class="rescan" id="rescanBtn" data-nav>
+        <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+        Rescan devices
+      </button>
+    </div>
+  </nav>
+
+  <main class="work">
+    <div class="work-head">
+      <div>
+        <div class="kicker" id="secKicker">01 / Device overview</div>
+        <h1 id="secTitle">Overview</h1>
+      </div>
+      <div class="sec-side">
+        <div class="sec-meta" id="secMeta">USB SSD · 4 TB · NTFS</div>
+        <div class="sec-index" aria-label="Sheet"><span id="secIndex">01</span><em>/06</em></div>
+      </div>
+    </div>
+
+    <div class="sections">
+
+      <!-- ══ OVERVIEW ═══════════════════════════════════════ -->
+      <section id="s-overview" class="section on" aria-label="Overview">
+        <div class="stage-col">
+          <div class="device-figure">
+            <div class="fig-head">
+              <span><b>FIG. 01</b> — Internal / external storage</span>
+              <span class="fig-state"><span class="dot is-active" id="figDot" aria-hidden="true"></span><span id="figState">Live · USB 3.2</span></span>
+            </div>
+            <div class="fig-canvas" id="figCanvas" data-device="ssd">
+              <svg class="stage-svg" viewBox="60 50 700 370" role="img" aria-label="Technical line drawing of a PS5 console connected by cable to a USB SSD. Preview switches between SSD, HDD and USB flash drive.">
+                <title>PS5 console and USB storage device connected by a data cable</title>
+                <desc>The PS5 stands on a baseline at left. A USB storage device sits at right. A cable connects the console output to the device input; red dashes move along it while transfers are active.</desc>
+
+                <defs>
+                  <pattern id="panelHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="7" height="7" fill="#f1eee6"/>
+                    <line x1="0" y1="0" x2="0" y2="7" stroke="#141414" stroke-opacity=".14" stroke-width="1"/>
+                  </pattern>
+                </defs>
+
+                <!-- drawing baseline / ruler -->
+                <g stroke="#141414" stroke-opacity=".28" fill="none">
+                  <line x1="66" y1="392" x2="746" y2="392"/>
+                  <path d="M80 392v6M112 392v6M144 392v6M176 392v6M208 392v6M240 392v6M272 392v6M304 392v6M336 392v6M368 392v6M400 392v6M432 392v6M464 392v6M496 392v6M528 392v6M560 392v6M592 392v6M624 392v6M656 392v6M688 392v6M720 392v6"/>
+                  <path d="M80 392v10M208 392v10M336 392v10M464 392v10M592 392v10M720 392v10" stroke-opacity=".45"/>
+                  <path d="M66 392v-6M66 328h6M746 392v-6" stroke-opacity=".25"/>
+                </g>
+
+                <!-- A marker + leader -->
+                <g>
+                  <line x1="168" y1="109" x2="235" y2="174" stroke="#141414" stroke-opacity=".45" stroke-width=".8"/>
+                  <rect x="146" y="94" width="22" height="22" fill="#a92a20"/>
+                  <text x="157" y="109" class="ann-letter">A</text>
+                </g>
+
+                <!-- B marker + leader -->
+                <g>
+                  <line x1="716" y1="231" x2="674" y2="270" stroke="#141414" stroke-opacity=".45" stroke-width=".8"/>
+                  <rect x="704" y="210" width="22" height="22" fill="#a92a20"/>
+                  <text x="715" y="225" class="ann-letter">B</text>
+                </g>
+
+                <!-- C marker + leader -->
+                <g>
+                  <line x1="400" y1="326" x2="431" y2="377" stroke="#141414" stroke-opacity=".45" stroke-width=".8"/>
+                  <rect x="389" y="304" width="22" height="22" fill="#a92a20"/>
+                  <text x="400" y="319" class="ann-letter">C</text>
+                </g>
+
+                <!-- PS5 console: flat white panels, black spine -->
+                <g>
+                  <path d="M198 384C191 340 191 212 200 162C209 116 226 90 244 78L244 384Z" fill="url(#panelHatch)" stroke="#141414" stroke-width="2.4" stroke-linejoin="miter"/>
+                  <path d="M314 384C321 340 321 212 312 162C303 116 286 90 268 78L268 384Z" fill="url(#panelHatch)" stroke="#141414" stroke-width="2.4" stroke-linejoin="miter"/>
+                  <path d="M244 384V76L268 71V384Z" fill="#141414"/>
+                  <path d="M214 366C208 318 208 210 216 168" fill="none" stroke="#141414" stroke-opacity=".32" stroke-width="1"/>
+                  <path d="M298 366C304 318 304 210 296 168" fill="none" stroke="#141414" stroke-opacity=".32" stroke-width="1"/>
+                  <line x1="282" y1="196" x2="303" y2="195" stroke="#141414" stroke-width="2"/>
+                  <text x="283" y="373" class="ps5-mark">PS5</text>
+                  <rect x="252" y="300" width="3" height="44" fill="#d33a2c" class="led"/>
+                  <rect x="314" y="284" width="15" height="22" fill="#141414"/>
+                  <rect x="188" y="384" width="136" height="7" fill="#141414"/>
+                  <path d="M196 396h120" stroke="#141414" stroke-width="1" stroke-opacity=".3"/>
+                </g>
+
+                <!-- cable -->
+                <path d="M328 295C366 295 366 360 404 378C442 396 490 382 508 354C514 345 520 328 528 318" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+                <path d="M328 295C366 295 366 360 404 378C442 396 490 382 508 354C514 345 520 328 528 318" fill="none" stroke="#f1eee6" stroke-width="2" stroke-linecap="round" stroke-opacity=".9"/>
+                <path class="cable-flow" d="M328 295C366 295 366 360 404 378C442 396 490 382 508 354C514 345 520 328 528 318" fill="none" stroke="#d33a2c" stroke-width="2.4" stroke-dasharray="6 14" stroke-linecap="butt"/>
+                <rect x="319" y="287" width="11" height="17" fill="#141414"/>
+                <rect x="520" y="308" width="11" height="19" fill="#141414"/>
+                <g class="packets" fill="#d33a2c">
+                  <circle r="3.4">
+                    <animateMotion dur="3.1s" repeatCount="indefinite" path="M328 295C366 295 366 360 404 378C442 396 490 382 508 354C514 345 520 328 528 318"/>
+                  </circle>
+                  <circle r="2.5">
+                    <animateMotion dur="3.1s" begin="1.55s" repeatCount="indefinite" path="M328 295C366 295 366 360 404 378C442 396 490 382 508 354C514 345 520 328 528 318"/>
+                  </circle>
+                </g>
+
+                <!-- device: SSD -->
+                <g class="device device-ssd">
+                  <rect x="536" y="274" width="190" height="74" fill="#f1eee6" stroke="#141414" stroke-width="2.2"/>
+                  <rect x="536" y="274" width="190" height="7" fill="#d33a2c"/>
+                  <rect x="528" y="309" width="10" height="20" fill="#141414"/>
+                  <text x="556" y="294" class="svg-micro">USB SSD</text>
+                  <text x="554" y="335" class="svg-data">4 TB</text>
+                  <text x="712" y="294" text-anchor="end" class="svg-micro">NTFS</text>
+                  <g stroke="#141414" stroke-opacity=".4" stroke-width="1.2">
+                    <line x1="690" y1="309" x2="690" y2="326"/>
+                    <line x1="696" y1="309" x2="696" y2="326"/>
+                    <line x1="702" y1="309" x2="702" y2="326"/>
+                  </g>
+                  <rect x="702" y="335" width="6" height="6" fill="#d33a2c"/>
+                  <line x1="554" y1="341" x2="668" y2="341" stroke="#141414" stroke-opacity=".25"/>
+                </g>
+
+                <!-- device: HDD -->
+                <g class="device device-hdd">
+                  <rect x="536" y="250" width="190" height="98" fill="#f1eee6" stroke="#141414" stroke-width="2.2"/>
+                  <rect x="536" y="250" width="190" height="12" fill="#141414"/>
+                  <rect x="528" y="307" width="10" height="22" fill="#141414"/>
+                  <text x="556" y="285" class="svg-micro">USB HDD</text>
+                  <text x="554" y="330" class="svg-data">4 TB</text>
+                  <text x="712" y="285" text-anchor="end" class="svg-micro">NTFS</text>
+                  <g fill="none" stroke="#141414" stroke-opacity=".45" stroke-width="1.2">
+                    <circle cx="694" cy="307" r="3.2"/>
+                    <circle cx="706" cy="307" r="3.2"/>
+                    <circle cx="694" cy="334" r="3.2"/>
+                    <circle cx="706" cy="334" r="3.2"/>
+                  </g>
+                  <g stroke="#141414" stroke-opacity=".4" stroke-width="1.2">
+                    <line x1="686" y1="300" x2="686" y2="338"/>
+                    <line x1="680" y1="300" x2="680" y2="338"/>
+                  </g>
+                  <line x1="554" y1="341" x2="664" y2="341" stroke="#141414" stroke-opacity=".25"/>
+                </g>
+
+                <!-- device: USB flash -->
+                <g class="device device-usb">
+                  <rect x="548" y="294" width="166" height="52" fill="#f1eee6" stroke="#141414" stroke-width="2.2"/>
+                  <rect x="518" y="306" width="30" height="28" fill="#e7e1d4" stroke="#141414" stroke-width="2.2"/>
+                  <rect x="526" y="313" width="11" height="4" fill="#141414"/>
+                  <rect x="526" y="323" width="11" height="4" fill="#141414"/>
+                  <rect x="548" y="294" width="8" height="52" fill="#d33a2c"/>
+                  <text x="568" y="313" class="svg-micro">USB Flash</text>
+                  <text x="566" y="338" class="svg-data-sm">4 TB</text>
+                  <text x="704" y="338" text-anchor="end" class="svg-micro">NTFS</text>
+                  <rect x="548" y="294" width="166" height="52" fill="none" stroke="#141414" stroke-width="2.2"/>
+                </g>
+              </svg>
+            </div>
+            <div class="fig-legend" aria-hidden="true">
+              <span><b class="mark">A</b> PS5 console · 825 GB</span>
+              <span><b class="mark">B</b> USB SSD · 4 TB</span>
+              <span><b class="mark">C</b> Data link · 5 Gbps</span>
+            </div>
+            <div class="preview-bar">
+              <div class="preview-copy">
+                <span class="preview-title">Device preview <b>· illustration only</b></span>
+                <span class="preview-note">Auto-detected in app · choose a shape</span>
+              </div>
+              <div class="seg" role="group" aria-label="Preview device type">
+                <button type="button" class="seg-btn" data-nav data-device="ssd" aria-pressed="true">SSD</button>
+                <button type="button" class="seg-btn" data-nav data-device="hdd" aria-pressed="false">HDD</button>
+                <button type="button" class="seg-btn" data-nav data-device="usb" aria-pressed="false">USB</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage-facts" aria-label="Device telemetry">
+            <div class="stage-fact"><span>Read / seq</span><b>512<small>MB/s</small></b><em>USB SSD · NTFS</em></div>
+            <div class="stage-fact"><span>Write / seq</span><b>468<small>MB/s</small></b><em>USB SSD · NTFS</em></div>
+            <div class="stage-fact"><span>Link</span><b>5<small>Gbps</small></b><em>USB 3.2 Gen 2</em></div>
+          </div>
+        </div>
+
+        <aside class="side-col" aria-label="Device summary and transfers">
+          <div class="info-block">
+            <div class="block-head"><span>Detected device</span><span>ID 01</span></div>
+            <div class="device-title">USB <span>SSD</span></div>
+            <div class="device-sub">Samsung T7 Shield · serial T7S4A0C9 · NTFS</div>
+            <dl class="spec-list">
+              <div class="spec-row"><dt>Capacity</dt><dd>4.00 TB</dd></div>
+              <div class="spec-row"><dt>Free space</dt><dd>2.61 TB</dd></div>
+              <div class="spec-row"><dt>File system</dt><dd>NTFS 3.1</dd></div>
+              <div class="spec-row"><dt>State</dt><dd><span class="state-inline">Read / write</span></dd></div>
+            </dl>
+            <div class="usage">
+              <div class="usage-bar" aria-hidden="true"><i style="width:34.8%"></i></div>
+              <div class="usage-legend"><span>Used <b>1.39 TB</b></span><span>Free <b>2.61 TB</b></span><span><b>34.8%</b></span></div>
+            </div>
+          </div>
+
+          <div class="info-block activity-block">
+            <div class="block-head"><span>Active transfers</span><span id="ovCount">02</span></div>
+            <div class="linkline" role="status" aria-live="polite">
+              <span class="dot is-active" id="ovDot" aria-hidden="true"></span>
+              <b id="ovLink">Link active</b>
+              <span class="linkline-detail" id="ovDetail">2 running</span>
+              <span class="speed" id="ovSpeed">412 MB/s</span>
+            </div>
+
+            <div class="ov-transfer" data-tid="cyberpunk">
+              <div class="ov-top"><span class="ov-name">Cyberpunk_2077_PPSA-01234.pkg</span><span class="ov-pct">64%</span></div>
+              <div class="ov-bar" aria-hidden="true"><i style="width:64.2%"></i></div>
+              <div class="ov-meta"><span class="ov-speed">246 MB/s</span><span>·</span><span class="ov-eta">ETA 00:36</span><span class="ov-state">Run</span></div>
+            </div>
+            <div class="ov-transfer" data-tid="backup">
+              <div class="ov-top"><span class="ov-name">PS5_Backup_2026-11.zip</span><span class="ov-pct">28%</span></div>
+              <div class="ov-bar" aria-hidden="true"><i style="width:28.4%"></i></div>
+              <div class="ov-meta"><span class="ov-speed">166 MB/s</span><span>·</span><span class="ov-eta">ETA 03:01</span><span class="ov-state">Run</span></div>
+            </div>
+
+            <button type="button" class="manage-link" data-nav data-goto="transfers">
+              Manage queue
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ══ FILES ══════════════════════════════════════════ -->
+      <section id="s-files" class="section" aria-label="Files">
+        <div class="files-toolbar">
+          <div class="path">
+            <span class="path-label">Path</span>
+            <span>USB SSD</span><i>/</i><b>PS5</b>
+            <small>· NTFS · read/write</small>
+          </div>
+          <label class="search" for="fileSearch">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only" hidden>Search files</span>
+            <input id="fileSearch" data-nav type="search" placeholder="Search this volume" autocomplete="off" spellcheck="false" aria-label="Search files and folders">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+        </div>
+
+        <div class="file-body">
+          <div class="file-head" aria-hidden="true">
+            <span>Type</span><span>Name</span><span>Kind</span><span>Size</span><span>Modified</span>
+          </div>
+          <div class="file-scroll" id="fileScroll">
+            <button type="button" class="file-row" data-nav data-name="Cyberpunk 2077" data-size="98.4 GB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <span class="file-name">Cyberpunk 2077</span><span class="file-type">Folder</span><span class="file-size">98.4 GB</span><span class="file-date">02 Dec 2026 09:14</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="PPSA-01234" data-size="72.1 GB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <span class="file-name">PPSA-01234</span><span class="file-type">Folder</span><span class="file-size">72.1 GB</span><span class="file-date">02 Dec 2026 09:14</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="Backup_2026-11.zip" data-size="412.6 GB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg></span>
+              <span class="file-name">Backup_2026-11.zip</span><span class="file-type">Archive</span><span class="file-size">412.6 GB</span><span class="file-date">29 Nov 2026 23:41</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="God_of_War_Ragnarok.pkg" data-size="84.2 GB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-pkg"/></svg></span>
+              <span class="file-name">God_of_War_Ragnarok.pkg</span><span class="file-type">Package</span><span class="file-size">84.2 GB</span><span class="file-date">28 Nov 2026 18:07</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="PS5_System_Backup.pkg" data-size="6.4 GB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-pkg"/></svg></span>
+              <span class="file-name">PS5_System_Backup.pkg</span><span class="file-type">Package</span><span class="file-size">6.4 GB</span><span class="file-date">27 Nov 2026 11:22</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="payloads" data-size="1.8 MB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <span class="file-name">payloads</span><span class="file-type">Folder</span><span class="file-size">1.8 MB</span><span class="file-date">25 Nov 2026 15:02</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="screenshots" data-size="246 MB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <span class="file-name">screenshots</span><span class="file-type">Folder</span><span class="file-size">246 MB</span><span class="file-date">22 Nov 2026 20:33</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name="notes.txt" data-size="4 KB" aria-pressed="false">
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <span class="file-name">notes.txt</span><span class="file-type">Text</span><span class="file-size">4 KB</span><span class="file-date">20 Nov 2026 08:12</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name=".dosyahan.cfg" data-size="12 KB" data-hidden="true" aria-pressed="false" hidden>
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <span class="file-name">.dosyahan.cfg</span><span class="file-type">Config</span><span class="file-size">12 KB</span><span class="file-date">18 Nov 2026 10:04</span>
+            </button>
+            <button type="button" class="file-row" data-nav data-name=".tmp_transfer.part" data-size="2.1 GB" data-hidden="true" aria-pressed="false" hidden>
+              <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <span class="file-name">.tmp_transfer.part</span><span class="file-type">Temporary</span><span class="file-size">2.1 GB</span><span class="file-date">02 Dec 2026 14:02</span>
+            </button>
+            <div class="empty" id="filesEmpty" hidden>
+              <b>No matches</b>
+              <span>Nothing on this volume matches “<span id="emptyQuery"></span>”. Clear the search to see all items.</span>
+              <button type="button" class="btn" id="clearSearch" data-nav>Clear search</button>
+            </div>
+          </div>
+        </div>
+        <div class="files-foot">
+          <span><b id="fileCount">8 items</b> · 2.61 TB free</span>
+          <span class="sel-status" id="fileSelection">No selection</span>
+          <span>NTFS · USB 3.2</span>
+        </div>
+      </section>
+
+      <!-- ══ TRANSFERS ══════════════════════════════════════ -->
+      <section id="s-transfers" class="section" aria-label="Transfers">
+        <div class="link-strip">
+          <span class="dot is-active" id="trDot" aria-hidden="true"></span>
+          <b id="trLink">Data link active</b>
+          <span class="link-detail" id="trDetail">2 transfers running</span>
+          <span class="speed" id="trSpeed">412 MB/s aggregate</span>
+        </div>
+        <div class="q-strip">
+          <div class="q-cell"><span>Active</span><b id="qActive">02</b></div>
+          <div class="q-cell"><span>Queued</span><b>01</b></div>
+          <div class="q-cell"><span>Throughput</span><b id="qSpeed">412<small>MB/s</small></b></div>
+          <div class="q-cell"><span>Session total</span><b>38.4<small>GB</small></b></div>
+        </div>
+
+        <div class="transfer-list">
+          <article class="transfer" data-tid="cyberpunk">
+            <div class="tr-head">
+              <div class="tr-title">
+                <span class="tr-index">01</span>
+                <div class="tr-title-copy">
+                  <h2 class="tr-name">Cyberpunk_2077_PPSA-01234.pkg</h2>
+                  <div class="tr-sub"><span class="tr-path">USB SSD → /PS5/Games</span><span class="state-tag" data-state>Running</span></div>
+                </div>
+              </div>
+              <div class="tr-readout" aria-hidden="true"><span class="tr-pct" data-pct>64</span><span class="tr-pct-sign">%</span></div>
+            </div>
+            <div class="tr-bar" aria-hidden="true"><i class="tr-fill" data-fill style="width:64.2%"></i></div>
+            <div class="tr-foot">
+              <div class="tr-stats">
+                <span><em>Size</em><b>24.6 GB</b></span>
+                <span><em>Speed</em><b data-speed>246 MB/s</b></span>
+                <span><em>ETA</em><b data-eta>00:36</b></span>
+              </div>
+              <div class="tr-actions">
+                <button type="button" class="btn" data-nav data-act="pause" data-tid="cyberpunk" aria-pressed="false">Pause</button>
+                <button type="button" class="btn danger" data-nav data-act="cancel" data-tid="cyberpunk">Cancel</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="transfer" data-tid="backup">
+            <div class="tr-head">
+              <div class="tr-title">
+                <span class="tr-index">02</span>
+                <div class="tr-title-copy">
+                  <h2 class="tr-name">PS5_Backup_2026-11.zip</h2>
+                  <div class="tr-sub"><span class="tr-path">USB SSD → /PS5/Backups</span><span class="state-tag" data-state>Running</span></div>
+                </div>
+              </div>
+              <div class="tr-readout" aria-hidden="true"><span class="tr-pct" data-pct>28</span><span class="tr-pct-sign">%</span></div>
+            </div>
+            <div class="tr-bar" aria-hidden="true"><i class="tr-fill" data-fill style="width:28.4%"></i></div>
+            <div class="tr-foot">
+              <div class="tr-stats">
+                <span><em>Size</em><b>40.8 GB</b></span>
+                <span><em>Speed</em><b data-speed>166 MB/s</b></span>
+                <span><em>ETA</em><b data-eta>03:01</b></span>
+              </div>
+              <div class="tr-actions">
+                <button type="button" class="btn" data-nav data-act="pause" data-tid="backup" aria-pressed="false">Pause</button>
+                <button type="button" class="btn danger" data-nav data-act="cancel" data-tid="backup">Cancel</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="telemetry" aria-label="Link throughput over the last 60 seconds">
+          <div class="telemetry-head">
+            <span class="telemetry-title"><span class="dot is-active" id="trDot2" aria-hidden="true"></span>Throughput / last 60 s</span>
+            <span class="telemetry-stats">Peak <b id="telemetryPeak">438</b> MB/s <span>·</span> Avg <b id="telemetryAvg">404</b> MB/s</span>
+          </div>
+          <div class="telemetry-chart" aria-hidden="true">
+            <div class="telemetry-bars" id="telemetryBars"></div>
+          </div>
+          <div class="telemetry-axis" aria-hidden="true"><span>−60 s</span><span>−30 s</span><span>Now</span></div>
+        </div>
+
+        <div class="queue-row">
+          <span class="queue-label">Queued 01</span>
+          <span class="queue-name">GT7_Update_1.42.pkg · waits for slot</span>
+          <span class="queue-size">14.2 GB · 0 B/s</span>
+        </div>
+      </section>
+
+      <!-- ══ STORAGE ════════════════════════════════════════ -->
+      <section id="s-storage" class="section" aria-label="Storage">
+        <div class="volumes">
+          <article class="volume">
+            <div class="vol-head"><span>VOL 01 / Internal</span><span class="vol-state">Read / write</span></div>
+            <div class="vol-title-row"><h2 class="vol-title">PS5 Internal SSD</h2><span class="vol-pct">74.2% used</span></div>
+            <div class="vol-readout"><span class="vol-cap">825<small>GB</small></span></div>
+            <div class="vol-bar" aria-hidden="true"><i style="width:74.2%"></i></div>
+            <div class="vol-stats">
+              <div class="vol-stat"><span>Used</span><b>612 GB</b></div>
+              <div class="vol-stat"><span>Free</span><b>213 GB</b></div>
+              <div class="vol-stat"><span>Health</span><b>98% · Pass</b></div>
+            </div>
+            <div class="vol-meta"><span>Mount <b>/dev/nvme0n1p2</b></span><span>FS <b>PFS</b></span><span>Temp <b>46 °C</b></span></div>
+          </article>
+
+          <article class="volume">
+            <div class="vol-head"><span>VOL 02 / USB</span><span class="vol-state">Read / write</span></div>
+            <div class="vol-title-row"><h2 class="vol-title">Samsung T7 Shield · USB SSD</h2><span class="vol-pct">34.8% used</span></div>
+            <div class="vol-readout"><span class="vol-cap">4.00<small>TB</small></span></div>
+            <div class="vol-bar" aria-hidden="true"><i style="width:34.8%"></i></div>
+            <div class="vol-stats">
+              <div class="vol-stat"><span>Used</span><b>1.39 TB</b></div>
+              <div class="vol-stat"><span>Free</span><b>2.61 TB</b></div>
+              <div class="vol-stat"><span>Health</span><b>100% · Pass</b></div>
+            </div>
+            <div class="vol-meta"><span>Mount <b>/mnt/usb0</b></span><span>FS <b>NTFS 3.1</b></span><span>Link <b>USB 3.2 · 5 Gbps</b></span></div>
+          </article>
+        </div>
+
+        <aside class="panel diag-panel" aria-label="Diagnostics">
+          <div class="panel-head"><span>Diagnostics / USB SSD</span><small>Live</small></div>
+          <div class="diag-inner">
+            <div class="diag-hero">
+              <span>SMART status</span>
+              <b id="diagResult" role="status" aria-live="polite">Pass</b>
+              <small>0 reallocated sectors · 0 pending errors</small>
+            </div>
+            <dl class="diag-list">
+              <div class="diag-row"><dt>Temperature</dt><dd>38 °C</dd></div>
+              <div class="diag-row"><dt>Read</dt><dd>512 MB/s</dd></div>
+              <div class="diag-row"><dt>Write</dt><dd>468 MB/s</dd></div>
+              <div class="diag-row"><dt>Power-on</dt><dd>1,284 h</dd></div>
+              <div class="diag-row"><dt>Filesystem check</dt><dd>Clean</dd></div>
+              <div class="diag-row"><dt>Link errors</dt><dd>0</dd></div>
+            </dl>
+            <button type="button" class="btn primary wide" id="diagBtn" data-nav>Run diagnostic</button>
+            <div class="diag-foot"><span>Last scan</span><b id="diagTime">02 Dec · 14:32</b></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ══ SYSTEM ═════════════════════════════════════════ -->
+      <section id="s-system" class="section" aria-label="System">
+        <div class="sys-band" aria-label="System summary">
+          <div class="sys-band-cell"><span>Console</span><b>PS5</b><em>CFI-1216A</em></div>
+          <div class="sys-band-cell"><span>Firmware</span><b>13.60</b><em>Check passed</em></div>
+          <div class="sys-band-cell"><span>Payload</span><b>1.4.2</b><em>Dosyahan</em></div>
+          <div class="sys-band-cell"><span>Endpoint</span><b>:6006</b><em>HTTP · LAN</em></div>
+        </div>
+        <div class="sys-body">
+        <div class="sys-col">
+          <div class="group-head"><span>Console runtime</span><span>FW 13.60</span></div>
+          <div class="spec-row2"><span>Console</span><b>Sony PS5</b></div>
+          <div class="spec-row2"><span>Model</span><b>CFI-1216A</b></div>
+          <div class="spec-row2"><span>Firmware</span><b>13.60</b></div>
+          <div class="spec-row2"><span>Payload</span><b>Dosyahan 1.4.2</b></div>
+          <div class="spec-row2"><span>HTTP port</span><b>6006</b></div>
+          <div class="spec-row2"><span>Console IP</span><b>192.168.1.42</b></div>
+          <div class="spec-row2"><span>Session state</span><b><span class="ok">Nominal</span></b></div>
+          <div class="sys-actions">
+            <button type="button" class="btn" id="rescanBtn2" data-nav>
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+              Rescan devices
+            </button>
+          </div>
+          <div class="uptime-block">
+            <span>Console uptime</span>
+            <b>04:12:38</b>
+            <em>Since 10:20:13 · console awake</em>
+          </div>
+        </div>
+
+        <aside class="panel log-panel" aria-label="System log">
+          <div class="log-head">
+            <span>Event log <small>Last 10</small></span>
+            <button type="button" class="refresh-btn" id="logRefresh" data-nav>
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="log-list" id="logBody" role="log" aria-live="polite">
+            <div class="log-row"><span class="log-time">14:32:08</span><span class="log-level">Info</span><span class="log-msg">Transfer resumed — <b>Cyberpunk_2077</b></span></div>
+            <div class="log-row"><span class="log-time">14:32:01</span><span class="log-level">Info</span><span class="log-msg">Transfer queued · <b>GT7_Update_1.42.pkg</b></span></div>
+            <div class="log-row"><span class="log-time">14:31:58</span><span class="log-level">Info</span><span class="log-msg">NTFS driver ready · write cache on</span></div>
+            <div class="log-row"><span class="log-time">14:31:44</span><span class="log-level">Info</span><span class="log-msg">USB SSD mounted at <b>/mnt/usb0</b></span></div>
+            <div class="log-row"><span class="log-time">14:30:12</span><span class="log-level warn">Warn</span><span class="log-msg">NTFS dirty bit cleared after check</span></div>
+            <div class="log-row"><span class="log-time">14:28:05</span><span class="log-level">Info</span><span class="log-msg">Network ready · <b>192.168.1.42</b></span></div>
+            <div class="log-row"><span class="log-time">14:28:03</span><span class="log-level">Info</span><span class="log-msg">Payload 1.4.2 listening on <b>:6006</b></span></div>
+            <div class="log-row"><span class="log-time">14:28:01</span><span class="log-level">Info</span><span class="log-msg">USB bus scan · <b>1 storage device</b></span></div>
+            <div class="log-row"><span class="log-time">14:27:55</span><span class="log-level">Info</span><span class="log-msg">Firmware 13.60 · check passed</span></div>
+            <div class="log-row"><span class="log-time">14:27:51</span><span class="log-level ok">OK</span><span class="log-msg">Dosyahan session started</span></div>
+          </div>
+          <div class="log-foot"><span>Buffer 64 KB</span><span>Rotation daily</span></div>
+        </aside>
+        </div>
+      </section>
+
+      <!-- ══ SETTINGS ═══════════════════════════════════════ -->
+      <section id="s-settings" class="section" aria-label="Settings">
+        <div class="settings-col">
+          <div class="group-head"><span>Session preferences</span><span>Changes apply live</span></div>
+          <div class="set-list">
+            <div class="set-row">
+              <div class="set-copy"><b>Automount USB</b><span>Mount detected volumes when the payload starts.</span></div>
+              <button type="button" class="switch" role="switch" aria-checked="true" data-nav data-setting="automount" data-default="true" aria-label="Automount USB">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-text">On</span>
+              </button>
+            </div>
+            <div class="set-row">
+              <div class="set-copy"><b>Verify after copy</b><span>Checksum every file before it is committed.</span></div>
+              <button type="button" class="switch" role="switch" aria-checked="true" data-nav data-setting="verify" data-default="true" aria-label="Verify after copy">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-text">On</span>
+              </button>
+            </div>
+            <div class="set-row">
+              <div class="set-copy"><b>Show hidden files</b><span>Reveal dotfiles and partial transfer artifacts.</span></div>
+              <button type="button" class="switch" role="switch" aria-checked="false" data-nav data-setting="hidden" data-default="false" aria-label="Show hidden files">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-text">Off</span>
+              </button>
+            </div>
+            <div class="set-row">
+              <div class="set-copy"><b>Reduce motion</b><span>Hold cable flow and panel transitions.</span></div>
+              <button type="button" class="switch" role="switch" aria-checked="false" data-nav data-setting="motion" data-default="false" aria-label="Reduce motion">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-text">Off</span>
+              </button>
+            </div>
+            <div class="set-row">
+              <div class="set-copy"><b>FTP server</b><span>Expose /mnt/usb0 on port 2121 while mounted.</span></div>
+              <button type="button" class="switch" role="switch" aria-checked="false" data-nav data-setting="ftp" data-default="false" aria-label="FTP server">
+                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-text">Off</span>
+              </button>
+            </div>
+          </div>
+          <p class="settings-note">In-memory preview. The payload persists config.json on boot.</p>
+          <div class="controller-panel" aria-label="Controller map">
+            <div class="panel-head"><span>Controller map</span><small>TV mode</small></div>
+            <div class="controller-rows">
+              <div class="ctrl-row">
+                <span class="ctrl-keys"><kbd class="key">↑</kbd><kbd class="key">↓</kbd><kbd class="key">←</kbd><kbd class="key">→</kbd></span>
+                <b>Move focus</b>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-keys"><svg class="pad-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></span>
+                <b>Select</b>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-keys"><svg class="pad-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/></svg></span>
+                <b>Back to overview</b>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-keys"><kbd class="key ctrl-esc">Esc</kbd></span>
+                <b>Overview</b>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-side">
+          <aside class="readout" aria-label="Read-only values">
+            <div class="panel-head"><span>Runtime / read only</span><small>v1.0.0</small></div>
+            <div class="readout-rows">
+              <div class="readout-row"><span>UI build</span><b>1.0.0</b></div>
+              <div class="readout-row"><span>Payload</span><b>1.4.2</b></div>
+              <div class="readout-row"><span>API</span><b>v2</b></div>
+              <div class="readout-row"><span>HTTP port</span><b>6006</b></div>
+              <div class="readout-row"><span>Config path</span><b>/data/dosyahan/config.json</b></div>
+              <div class="readout-row"><span>Last write</span><b id="configStamp">02 Dec · 14:31:44</b></div>
+            </div>
+            <div class="reset-row">
+              <button type="button" class="btn" id="resetSettings" data-nav>Reset defaults</button>
+            </div>
+            <p class="settings-note">Dosyahan 1.0.0 · firmware 13.60 · single payload on port 6006. This concept uses a fixed light theme.</p>
+          </aside>
+          <div class="config-panel" aria-label="Live configuration preview">
+            <div class="panel-head"><span>Live config</span><small>Config.json</small></div>
+            <pre id="configPreview"></pre>
+            <div class="config-foot"><span>Written on change</span><b id="configWrite">14:31:44</b></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <div class="status-left" role="status" aria-live="polite">
+      <span class="dot is-active" id="barDot" aria-hidden="true"></span>
+      <b id="barLink">Link active</b>
+      <span class="status-detail" id="barDetail">2 transfers running</span>
+      <span class="status-speed" id="barSpeed">412 MB/s</span>
+    </div>
+    <div class="hint" aria-label="Controller controls">
+      <span class="hint-item"><span class="hint-dpad">D-pad</span><span class="keys"><kbd class="key">↑</kbd><kbd class="key">↓</kbd><kbd class="key">←</kbd><kbd class="key">→</kbd></span><b>Move</b></span>
+      <span class="hint-item"><svg class="pad-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg><b>Select</b></span>
+      <span class="hint-item"><svg class="pad-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/></svg><b>Back</b></span>
+    </div>
+    <div class="status-right">
+      <span>Sheet <b id="sheetIndex">01</b> / 06</span>
+      <span class="status-mode">Controller ready</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const pad = n => String(n).padStart(2, "0");
+  const setText = (el, value) => { if (el && el.textContent !== String(value)) el.textContent = value; };
+  const body = document.body;
+
+  /* ── scenario clock ────────────────────────────────────── */
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const SCENARIO_START = new Date(2026, 11, 2, 14, 32, 8);
+  let scenarioSeconds = 0;
+  const scenarioNow = () => new Date(SCENARIO_START.getTime() + scenarioSeconds * 1000);
+  const clockEl = $("#clock");
+  function updateClock() {
+    const d = scenarioNow();
+    clockEl.textContent = `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  updateClock();
+  setInterval(() => {
+    scenarioSeconds += 1;
+    updateClock();
+  }, 1000);
+
+  /* ── toast ─────────────────────────────────────────────── */
+  const toastEl = $("#toast");
+  let toastTimer = 0;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("on");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove("on"), 2800);
+  }
+
+  /* ── navigation ────────────────────────────────────────── */
+  const navItems = $$(".nav-item");
+  const sections = $$(".section");
+  let currentSection = "overview";
+  const overviewNav = $('.nav-item[data-section="overview"]');
+
+  function setSection(id, opts = {}) {
+    const target = navItems.find(item => item.dataset.section === id);
+    if (!target) return;
+
+    currentSection = id;
+    navItems.forEach(item => {
+      const on = item === target;
+      item.classList.toggle("active", on);
+      if (on) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+    sections.forEach(section => section.classList.toggle("on", section.id === `s-${id}`));
+
+    $("#secTitle").textContent = target.querySelector(".label").textContent;
+    $("#secKicker").textContent = target.dataset.kicker;
+    $("#secMeta").textContent = target.dataset.meta;
+    $("#secIndex").textContent = target.dataset.index;
+    $("#sheetIndex").textContent = target.dataset.index;
+    document.title = `Dosyahan — ${target.querySelector(".label").textContent}`;
+
+    const activeSection = $(`#s-${id}`);
+    if (activeSection) activeSection.scrollTop = 0;
+
+    if (opts.focus) target.focus({ preventScroll: true });
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener("click", () => setSection(item.dataset.section));
+  });
+
+  $$("[data-goto]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.goto;
+      setSection(id);
+      const target = navItems.find(item => item.dataset.section === id);
+      if (target) target.focus({ preventScroll: true });
+    });
+  });
+
+  /* ── transfers model + rendering ───────────────────────── */
+  const transfers = [
+    { id: "cyberpunk", name: "Cyberpunk_2077_PPSA-01234.pkg", sizeGB: 24.6, speed: 246, progress: 64.2, state: "running" },
+    { id: "backup", name: "PS5_Backup_2026-11.zip", sizeGB: 40.8, speed: 166, progress: 28.4, state: "running" }
+  ];
+
+  function transferById(id) { return transfers.find(t => t.id === id); }
+
+  /* live throughput history */
+  const telemetryBars = $("#telemetryBars");
+  const telemetryPeak = $("#telemetryPeak");
+  const telemetryAvg = $("#telemetryAvg");
+  const MAX_LINK_SPEED = 500;
+  const throughputHistory = Array.from({ length: 40 }, (_, index) =>
+    Math.round(382 + Math.sin(index * 0.72) * 22 + Math.cos(index * 0.31) * 12)
+  );
+
+  function currentSpeed() {
+    return transfers.filter(t => t.state === "running").reduce((sum, t) => sum + t.speed, 0);
+  }
+
+  function renderTelemetry() {
+    if (!telemetryBars) return;
+    const peak = Math.max(0, ...throughputHistory);
+    const avg = Math.round(throughputHistory.reduce((sum, value) => sum + value, 0) / throughputHistory.length);
+    telemetryPeak.textContent = String(peak);
+    telemetryAvg.textContent = String(avg);
+    telemetryBars.innerHTML = throughputHistory.map((value, index) => {
+      const height = Math.max(2, Math.round((value / MAX_LINK_SPEED) * 100));
+      const now = index === throughputHistory.length - 1 ? ' class="now"' : "";
+      return `<i${now} style="height:${height}%"></i>`;
+    }).join("");
+  }
+
+  function sampleTelemetry(speed) {
+    throughputHistory.push(speed);
+    throughputHistory.shift();
+    renderTelemetry();
+  }
+
+  function etaFor(t) {
+    if (t.state !== "running") return "—";
+    const remainingGB = t.sizeGB * (1 - t.progress / 100);
+    const seconds = Math.max(1, Math.round((remainingGB * 1024) / t.speed));
+    return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+  }
+
+  function runningTransfers() { return transfers.filter(t => t.state === "running"); }
+
+  function updateTransfers() {
+    const running = runningTransfers();
+    const activeCount = running.length;
+    const totalSpeed = running.reduce((sum, t) => sum + t.speed, 0);
+    const idle = activeCount === 0;
+    const paused = transfers.some(t => t.state === "paused");
+    const cancelled = transfers.filter(t => t.state === "cancelled").length;
+
+    transfers.forEach(t => {
+      const pct = Math.round(t.progress);
+      const row = $(`.transfer[data-tid="${t.id}"]`);
+      const ov = $(`.ov-transfer[data-tid="${t.id}"]`);
+      if (!row) return;
+
+      row.classList.toggle("is-paused", t.state === "paused");
+      row.classList.toggle("is-cancelled", t.state === "cancelled");
+      row.querySelector("[data-pct]").textContent = pct;
+      row.querySelector("[data-fill]").style.width = `${t.progress}%`;
+      row.querySelector("[data-speed]").textContent = t.state === "running" ? `${t.speed} MB/s` : "—";
+      row.querySelector("[data-eta]").textContent = etaFor(t);
+      const stateText = t.state === "running" ? "Running" : t.state === "paused" ? "Paused" : "Cancelled";
+      row.querySelector("[data-state]").textContent = stateText;
+
+      const pauseBtn = row.querySelector('[data-act="pause"]');
+      const cancelBtn = row.querySelector('[data-act="cancel"]');
+      if (pauseBtn) {
+        pauseBtn.textContent = t.state === "paused" ? "Resume" : "Pause";
+        pauseBtn.setAttribute("aria-pressed", t.state === "paused" ? "true" : "false");
+        pauseBtn.disabled = t.state === "cancelled";
+      }
+      if (cancelBtn) cancelBtn.disabled = t.state === "cancelled";
+
+      if (ov) {
+        ov.classList.toggle("is-paused", t.state === "paused");
+        ov.classList.toggle("is-cancelled", t.state === "cancelled");
+        const ovPct = ov.querySelector(".ov-pct");
+        const ovBar = ov.querySelector(".ov-bar i");
+        const ovSpeed = ov.querySelector(".ov-speed");
+        const ovEta = ov.querySelector(".ov-eta");
+        const ovState = ov.querySelector(".ov-state");
+        if (ovPct) ovPct.textContent = `${pct}%`;
+        if (ovBar) ovBar.style.width = `${t.progress}%`;
+        if (ovSpeed) ovSpeed.textContent = t.state === "running" ? `${t.speed} MB/s` : "—";
+        if (ovEta) ovEta.textContent = t.state === "running" ? `ETA ${etaFor(t)}` : t.state === "paused" ? "ETA paused" : "Stopped";
+        if (ovState) ovState.textContent = t.state === "running" ? "Run" : t.state === "paused" ? "Pause" : "Off";
+      }
+    });
+
+    setText($("#ovCount"), pad(activeCount));
+    setText($("#mastActive"), String(activeCount));
+    setText($("#qActive"), pad(activeCount));
+    if ($("#qSpeed").innerHTML !== `${totalSpeed}<small>MB/s</small>`) {
+      $("#qSpeed").innerHTML = `${totalSpeed}<small>MB/s</small>`;
+    }
+
+    let linkLabel, detail;
+    if (activeCount > 0) {
+      linkLabel = "Link active";
+      detail = `${activeCount} transfer${activeCount === 1 ? "" : "s"} running`;
+    } else if (paused) {
+      linkLabel = "Link idle";
+      detail = "Transfers paused";
+    } else if (cancelled === transfers.length) {
+      linkLabel = "Link idle";
+      detail = "No active transfers";
+    } else {
+      linkLabel = "Link idle";
+      detail = "Queue empty";
+    }
+
+    const speedText = activeCount > 0 ? `${totalSpeed} MB/s` : "—";
+
+    ["ov", "bar", "tr"].forEach(prefix => {
+      const dot = $(`#${prefix}Dot`);
+      if (dot) {
+        dot.classList.toggle("is-idle", idle);
+        dot.classList.toggle("is-active", !idle);
+      }
+    });
+    const telemetryDot = $("#trDot2");
+    if (telemetryDot) {
+      telemetryDot.classList.toggle("is-idle", idle);
+      telemetryDot.classList.toggle("is-active", !idle);
+    }
+
+    setText($("#ovLink"), linkLabel);
+    setText($("#ovDetail"), activeCount > 0 ? `${activeCount} running` : paused ? "Paused" : "No active");
+    setText($("#ovSpeed"), speedText);
+    setText($("#barLink"), linkLabel);
+    setText($("#barDetail"), detail);
+    setText($("#barSpeed"), speedText);
+    setText($("#trLink"), linkLabel === "Link active" ? "Data link active" : "Data link idle");
+    setText($("#trDetail"), detail);
+    setText($("#trSpeed"), activeCount > 0 ? `${totalSpeed} MB/s aggregate` : "Idle");
+    setText($("#figState"), !idle ? "Live · USB 3.2" : "Idle · USB 3.2");
+    const figDot = $("#figDot");
+    figDot.classList.toggle("is-idle", idle);
+    figDot.classList.toggle("is-active", !idle);
+    $("#figCanvas").classList.toggle("is-idle", idle);
+
+    const transferNav = $('.nav-item[data-section="transfers"]');
+    transferNav.dataset.meta = `${pad(activeCount)} active · 1 queued`;
+    if (currentSection === "transfers") $("#secMeta").textContent = transferNav.dataset.meta;
+  }
+
+  $$("[data-act]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = transferById(btn.dataset.tid);
+      if (!t) return;
+      if (btn.dataset.act === "pause") {
+        if (t.state === "cancelled") return;
+        t.state = t.state === "paused" ? "running" : "paused";
+        updateTransfers();
+        toast(t.state === "paused" ? `Paused ${t.name}` : `Resumed ${t.name}`);
+      }
+      if (btn.dataset.act === "cancel") {
+        if (t.state === "cancelled") return;
+        t.state = "cancelled";
+        updateTransfers();
+        toast(`Cancelled ${t.name}`);
+      }
+    });
+  });
+
+  window.setInterval(() => {
+    let changed = false;
+    transfers.forEach(t => {
+      if (t.state === "running" && t.progress < 99) {
+        t.progress = Math.min(99, t.progress + 0.045);
+        changed = true;
+      }
+    });
+    if (changed) updateTransfers();
+    sampleTelemetry(currentSpeed());
+  }, 1400);
+
+  /* ── device preview ────────────────────────────────────── */
+  const figCanvas = $("#figCanvas");
+  const previewButtons = $$(".seg-btn[data-device]");
+  previewButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      figCanvas.dataset.device = btn.dataset.device;
+      previewButtons.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      toast(`Preview: ${btn.dataset.device.toUpperCase()} illustration`);
+    });
+  });
+
+  /* ── files ─────────────────────────────────────────────── */
+  const fileSearch = $("#fileSearch");
+  const fileRows = $$(".file-row");
+  const filesEmpty = $("#filesEmpty");
+  const emptyQuery = $("#emptyQuery");
+  const fileSelection = $("#fileSelection");
+  let selectedFile = null;
+  let showHiddenFiles = false;
+
+  function clearFileSelection() {
+    selectedFile = null;
+    fileRows.forEach(row => {
+      row.classList.remove("selected");
+      row.setAttribute("aria-pressed", "false");
+    });
+    fileSelection.textContent = "No selection";
+  }
+
+  function applyFileFilter() {
+    const query = fileSearch.value.trim().toLowerCase();
+    let visible = 0;
+
+    fileRows.forEach(row => {
+      const isHidden = row.dataset.hidden === "true";
+      const allowed = !isHidden || showHiddenFiles;
+      const matches = !query || row.dataset.name.toLowerCase().includes(query);
+      const show = allowed && matches;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (selectedFile && selectedFile.hidden) clearFileSelection();
+
+    $("#fileCount").textContent = `${visible} item${visible === 1 ? "" : "s"}`;
+    filesEmpty.hidden = visible !== 0;
+    if (visible === 0) emptyQuery.textContent = fileSearch.value.trim() || "hidden files";
+    filesEmpty.querySelector(".btn").hidden = !fileSearch.value.trim();
+  }
+
+  fileSearch.addEventListener("input", applyFileFilter);
+  $("#clearSearch").addEventListener("click", () => {
+    fileSearch.value = "";
+    applyFileFilter();
+    fileSearch.focus();
+  });
+
+  fileRows.forEach(row => {
+    row.addEventListener("click", () => {
+      if (selectedFile === row) {
+        clearFileSelection();
+        return;
+      }
+      selectedFile = row;
+      fileRows.forEach(r => {
+        const on = r === row;
+        r.classList.toggle("selected", on);
+        r.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      fileSelection.textContent = `Selected 1 · ${row.dataset.size}`;
+    });
+  });
+
+  /* ── diagnostics ───────────────────────────────────────── */
+  const diagBtn = $("#diagBtn");
+  const diagResult = $("#diagResult");
+  const diagTime = $("#diagTime");
+  let diagTimer = 0;
+
+  diagBtn.addEventListener("click", () => {
+    if (diagBtn.disabled) return;
+    diagBtn.disabled = true;
+    diagBtn.textContent = "Scanning…";
+    diagResult.textContent = "Scanning";
+    toast("Storage diagnostic started");
+    window.clearTimeout(diagTimer);
+    diagTimer = window.setTimeout(() => {
+      diagBtn.disabled = false;
+      diagBtn.textContent = "Run diagnostic";
+      diagResult.textContent = "Pass";
+      const d = scenarioNow();
+      diagTime.textContent = `${pad(d.getDate())} ${MONTHS[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      toast("Diagnostic complete — no errors found");
+    }, 1500);
+  });
+
+  /* ── log / rescan ──────────────────────────────────────── */
+  function shortTime() {
+    const d = scenarioNow();
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  $("#logRefresh").addEventListener("click", () => {
+    const logBody = $("#logBody");
+    const row = document.createElement("div");
+    row.className = "log-row";
+    const time = document.createElement("span");
+    time.className = "log-time";
+    time.textContent = shortTime();
+    const level = document.createElement("span");
+    level.className = "log-level ok";
+    level.textContent = "OK";
+    const message = document.createElement("span");
+    message.className = "log-msg";
+    message.textContent = "Manual refresh — 1 USB device present";
+    row.append(time, level, message);
+    logBody.prepend(row);
+    while (logBody.children.length > 10) logBody.lastElementChild.remove();
+    toast("Event log refreshed");
+  });
+
+  let rescanBusy = false;
+  function rescan() {
+    if (rescanBusy) return;
+    rescanBusy = true;
+    const meta = $(".nav-device-meta");
+    const original = meta.textContent;
+    meta.textContent = "Scanning USB bus…";
+    toast("Rescanning USB devices");
+    window.setTimeout(() => {
+      meta.textContent = original;
+      rescanBusy = false;
+      toast("Rescan complete — USB SSD present");
+    }, 800);
+  }
+  $("#rescanBtn").addEventListener("click", rescan);
+  $("#rescanBtn2").addEventListener("click", rescan);
+
+  /* ── settings ──────────────────────────────────────────── */
+  const switches = $$(".switch[data-setting]");
+  const configPreview = $("#configPreview");
+  const configWrite = $("#configWrite");
+  const configStamp = $("#configStamp");
+
+  function renderConfig(touch = false) {
+    const state = {};
+    switches.forEach(sw => { state[sw.dataset.setting] = sw.getAttribute("aria-checked") === "true"; });
+    const bool = key => {
+      const value = state[key] ? "true" : "false";
+      return `<span class="cfg-${value}">${value}</span>`;
+    };
+    const rows = [
+      `<span class="cfg-key">"automount"</span>: ${bool("automount")},`,
+      `<span class="cfg-key">"verify"</span>: ${bool("verify")},`,
+      `<span class="cfg-key">"hidden"</span>: ${bool("hidden")},`,
+      `<span class="cfg-key">"motion"</span>: ${bool("motion")},`,
+      `<span class="cfg-key">"ftp"</span>: ${bool("ftp")}`
+    ];
+    configPreview.innerHTML = `{\n  ${rows.join("\n  ")}\n}`;
+    if (touch) {
+      const d = scenarioNow();
+      const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      configWrite.textContent = time;
+      configStamp.textContent = `${pad(d.getDate())} ${MONTHS[d.getMonth()]} · ${time}`;
+    }
+  }
+
+  function setSwitch(sw, on, announce = true) {
+    sw.setAttribute("aria-checked", on ? "true" : "false");
+    const text = sw.querySelector(".switch-text");
+    if (text) text.textContent = on ? "On" : "Off";
+    if (sw.dataset.setting === "hidden") {
+      showHiddenFiles = on;
+      applyFileFilter();
+    }
+    if (sw.dataset.setting === "motion") {
+      body.classList.toggle("reduce-motion", on);
+      syncMotion();
+    }
+    if (announce) {
+      renderConfig(true);
+      const labels = { automount: "Automount USB", verify: "Verify after copy", hidden: "Hidden files", motion: "Reduce motion", ftp: "FTP server" };
+      const label = labels[sw.dataset.setting] || "Setting";
+      if (sw.dataset.setting === "ftp" && on) toast(`${label} enabled on port 2121`);
+      else toast(`${label} ${on ? "on" : "off"}`);
+    }
+  }
+
+  switches.forEach(sw => {
+    sw.addEventListener("click", () => {
+      const on = sw.getAttribute("aria-checked") !== "true";
+      setSwitch(sw, on);
+    });
+  });
+
+  $("#resetSettings").addEventListener("click", () => {
+    switches.forEach(sw => setSwitch(sw, sw.dataset.default === "true", false));
+    showHiddenFiles = false;
+    body.classList.remove("reduce-motion");
+    syncMotion();
+    applyFileFilter();
+    renderConfig(true);
+    toast("Preferences reset to defaults");
+  });
+
+  /* ── reduced motion / SVG SMIL ─────────────────────────── */
+  const stageSvg = $(".stage-svg");
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function syncMotion() {
+    if (!stageSvg || typeof stageSvg.pauseAnimations !== "function") return;
+    const reduced = motionQuery.matches || body.classList.contains("reduce-motion");
+    if (reduced) stageSvg.pauseAnimations();
+    else stageSvg.unpauseAnimations();
+  }
+  syncMotion();
+  if (typeof motionQuery.addEventListener === "function") {
+    motionQuery.addEventListener("change", syncMotion);
+  }
+
+  /* ── keyboard / controller navigation ──────────────────── */
+  function isFormField(el) {
+    return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+  }
+
+  function focusables() {
+    return $$("[data-nav]").filter(el => {
+      if (el.disabled) return false;
+      if (el.closest("[hidden]")) return false;
+      return el.getClientRects().length > 0;
+    });
+  }
+
+  function focusElement(el) {
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    body.classList.add("using-keys");
+  }
+
+  function center(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r };
+  }
+
+  function findNext(current, direction) {
+    const from = center(current);
+    let best = null;
+    let bestScore = Infinity;
+
+    focusables().forEach(el => {
+      if (el === current) return;
+      const to = center(el);
+      let primary = 0;
+      let secondary = 0;
+
+      if (direction === "up") {
+        if (to.y >= from.y - 3) return;
+        primary = from.y - to.y;
+        secondary = Math.abs(to.x - from.x);
+      } else if (direction === "down") {
+        if (to.y <= from.y + 3) return;
+        primary = to.y - from.y;
+        secondary = Math.abs(to.x - from.x);
+      } else if (direction === "left") {
+        if (to.x >= from.x - 3) return;
+        primary = from.x - to.x;
+        secondary = Math.abs(to.y - from.y);
+      } else if (direction === "right") {
+        if (to.x <= from.x + 3) return;
+        primary = to.x - from.x;
+        secondary = Math.abs(to.y - from.y);
+      }
+
+      const score = primary + secondary * 0.58;
+      if (score < bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    });
+
+    return best;
+  }
+
+  function activeNavItem() {
+    return $(".nav-item.active") || navItems[0];
+  }
+
+  document.addEventListener("pointerdown", () => {
+    body.classList.remove("using-keys");
+  }, true);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (isFormField(document.activeElement)) document.activeElement.blur();
+      if (currentSection !== "overview") setSection("overview");
+      focusElement(overviewNav);
+      return;
+    }
+
+    if (event.key === "Enter") {
+      const active = document.activeElement;
+      if (!isFormField(active) && (!active || !active.matches("[data-nav]"))) {
+        event.preventDefault();
+        focusElement(activeNavItem());
+      }
+      return;
+    }
+
+    const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+    const direction = dirs[event.key];
+    if (!direction) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const active = document.activeElement;
+    if (isFormField(active) && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
+
+    event.preventDefault();
+    body.classList.add("using-keys");
+
+    if (!active || !active.matches("[data-nav]") || active.getClientRects().length === 0) {
+      focusElement(activeNavItem());
+      return;
+    }
+
+    let next = findNext(active, direction);
+    if (!next && active.classList.contains("nav-item") && (direction === "down" || direction === "up")) {
+      next = direction === "down" ? navItems[0] : navItems[navItems.length - 1];
+    }
+    if (next) focusElement(next);
+  });
+
+  /* slash focuses Files search */
+  document.addEventListener("keydown", event => {
+    if (event.key !== "/" || isFormField(document.activeElement) || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (currentSection !== "files") setSection("files");
+    window.setTimeout(() => fileSearch.focus(), 0);
+  });
+
+  /* ── boot ──────────────────────────────────────────────── */
+  setSection("overview");
+  updateTransfers();
+  applyFileFilter();
+  renderConfig();
+  renderTelemetry();
+})();
+</script>
+</body>
+</html>

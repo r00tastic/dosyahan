@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Dosyahan — device stage concept</title>
+<style>
+  :root{
+    --bg:#1d2c35;
+    --bg-deep:#101a20;
+    --panel:#263842;
+    --line:rgba(222,226,228,.14);
+    --line-strong:rgba(222,226,228,.28);
+    --text:#dee2e4;
+    --muted:#a1aaaf;
+    --faint:#677a85;
+    --silver:#c9d3d8;
+    --teal:#8fb4c0;
+    --teal-bright:#d7e2e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden}
+  :root{--pad:clamp(24px,4vw,64px);--rail-w:clamp(160px,14vw,220px)}
+  body{
+    background:
+      radial-gradient(900px 620px at 52% 34%, #334852 0%, #243640 44%, #1d2c35 70%, #16232b 100%);
+    color:var(--text);
+    font-family:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.04;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .app{position:relative;width:100%;height:100%;padding:0 var(--pad);display:flex;flex-direction:column;overflow:hidden}
+
+  /* ── top bar ─────────────────────────────────────────────── */
+  .top{height:76px;flex:none;display:flex;align-items:center;gap:22px;position:relative;z-index:10}
+  .wordmark{font-size:19px;font-weight:600;letter-spacing:.01em;color:var(--text)}
+  .wordmark i{font-style:normal;color:var(--teal)}
+  .top-meta{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+  .top-status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .top-status b{font-weight:500;color:var(--muted)}
+  .top-rule{position:absolute;left:var(--pad);right:var(--pad);top:76px;height:1px;background:var(--line)}
+
+  /* ── stage ───────────────────────────────────────────────── */
+  .stage{position:relative;flex:1;min-height:0}
+  .stage::before{
+    content:"";position:absolute;left:-8%;right:-8%;top:-12%;height:76%;
+    background:radial-gradient(ellipse at 55% 42%, rgba(160,190,200,.13), transparent 64%);
+    filter:blur(22px);pointer-events:none;
+  }
+
+  .hero-title{position:relative;z-index:10;text-align:center;padding-top:clamp(14px,2.6vh,28px)}
+  .eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+  .hero-title h1{
+    margin:9px 0 5px;font-size:clamp(42px,6vw,80px);line-height:.92;font-weight:300;letter-spacing:-.045em;
+    color:var(--text);text-shadow:0 2px 24px rgba(0,0,0,.35)
+  }
+  .hero-title .sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;justify-content:center;gap:8px}
+  .hero-title .sub b{font-weight:500;color:var(--muted)}
+  .live-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px rgba(143,180,192,.8);animation:pulse 1.8s ease-in-out infinite}
+
+  /* ── left nav / controller rail ───────────────────────────── */
+  .rail{position:absolute;left:0;top:clamp(96px,13vh,140px);bottom:clamp(8px,1.6vh,18px);z-index:9;display:flex;flex-direction:column;width:var(--rail-w);gap:0}
+  .rail-label{font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);padding:0 10px 8px}
+  .rail-nav{display:flex;flex-direction:column;gap:2px}
+  .rail-item{display:flex;align-items:center;gap:12px;width:100%;height:38px;padding:0 10px;background:none;border:0;border-left:2px solid transparent;
+    font:inherit;font-size:12.5px;letter-spacing:.01em;color:var(--muted);text-align:left;cursor:pointer;transition:color .18s,background .18s,border-color .18s}
+  .rail-item svg{flex:none;opacity:.8}
+  .rail-item:hover{color:var(--text);background:rgba(222,226,228,.03)}
+  .rail-item.on{color:var(--text);border-left-color:var(--teal);background:linear-gradient(90deg,rgba(143,180,192,.10),transparent 80%)}
+  .rail-item:focus-visible{outline:1px solid rgba(143,180,192,.55);outline-offset:-3px}
+  .rail-device{margin-top:26px;padding:12px 10px 0;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-start}
+  .rail-device .live-dot{margin-top:5px;flex:none}
+  .rail-device b{display:block;font-size:11.5px;font-weight:500;color:var(--text)}
+  .rail-device span{display:block;font-size:9px;letter-spacing:.06em;color:var(--faint);margin-top:2px}
+  .rail-preview{padding:14px 10px 0}
+  .type-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}
+  .type-chip{border:1px solid var(--line);background:none;padding:5px 0;color:var(--muted);
+    font:inherit;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:color .18s,border-color .18s,background .18s}
+  .type-chip:hover{color:var(--text)}
+  .type-chip.on{color:var(--text);border-color:rgba(143,180,192,.55);background:rgba(143,180,192,.09)}
+  .rail-auto{display:block;margin-top:6px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .rail-auto b{font-weight:500;color:var(--teal)}
+  .rail-actions{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .rail-action{display:flex;align-items:center;gap:9px;background:none;border:0;padding:6px 0;color:var(--faint);font:inherit;font-size:10.5px;text-align:left;cursor:pointer}
+  .rail-action:hover{color:var(--text)}
+  .rail-action svg{opacity:.7}
+
+  /* ── scene ───────────────────────────────────────────────── */
+  .scene{position:absolute;inset:0;z-index:3;overflow:hidden}
+  .scene-canvas{position:absolute;left:50%;top:50%;width:1104px;height:668px;
+    transform:translate(-50%,-50%) scale(var(--scene-scale,1));transform-origin:center center}
+  .scene-glow{position:absolute;left:50%;top:190px;width:760px;height:440px;transform:translateX(-50%);
+    background:radial-gradient(ellipse,rgba(150,180,190,.16),transparent 68%);filter:blur(24px)}
+  .desk-line{position:absolute;left:160px;right:120px;bottom:64px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(222,226,228,.16),transparent)}
+
+  /* PS5 illustration */
+  .ps5{position:absolute;left:220px;top:210px;width:210px;height:400px;z-index:5}
+  .ps5-shadow{position:absolute;left:-24px;right:-24px;bottom:-18px;height:34px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),transparent 70%);filter:blur(7px)}
+  .ps5-body{position:absolute;inset:0;border-radius:38px 38px 20px 20px;
+    background:linear-gradient(90deg,#eff3f4 0%,#dbe2e5 38%,#c2cdd2 72%,#a8b7be 100%);
+    box-shadow:0 30px 50px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.75)}
+  .ps5-body::before{content:"";position:absolute;left:42px;top:14px;width:126px;height:372px;border-radius:22px;
+    background:linear-gradient(180deg,#0b1115,#151e24 62%,#090e12);
+    box-shadow:inset 0 0 22px rgba(0,0,0,.65)}
+  .ps5-body::after{content:"";position:absolute;left:27px;top:54px;width:3px;height:268px;border-radius:2px;
+    background:#7ea9ff;box-shadow:0 0 14px rgba(126,169,255,.65);opacity:.7}
+  .ps5-mark{position:absolute;right:17px;bottom:18px;font-size:8px;letter-spacing:.24em;color:rgba(20,30,36,.55)}
+  .ps5-port{position:absolute;right:-4px;top:282px;width:9px;height:20px;border-radius:5px;background:#080d10;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);z-index:2}
+
+  /* cable */
+  .cable{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
+  .cable .wire{fill:none;stroke:#0a1116;stroke-width:6;stroke-linecap:round}
+  .cable .wire-hi{fill:none;stroke:rgba(222,226,228,.18);stroke-width:1.4;stroke-linecap:round;transform:translateY(-1px)}
+  .cable .flow{fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-dasharray:9 17;animation:flow 1.4s linear infinite;opacity:.9}
+  .cable .flow-2{fill:none;stroke:rgba(215,226,230,.45);stroke-width:.8;stroke-linecap:round;stroke-dasharray:1 26;animation:flow 1.8s linear infinite}
+  .cable .pulse{fill:var(--teal-bright);opacity:.9}
+  .cable .plug{fill:#c9d3d8;stroke:#1a242b;stroke-width:1}
+  .stage.flow-idle .cable .flow,
+  .stage.flow-idle .cable .flow-2{animation-play-state:paused;opacity:.25}
+  .stage.flow-idle .cable .pulse{display:none}
+  .stage.flow-idle .flow-status .live-dot{background:var(--faint);box-shadow:none;animation:none}
+
+  /* device frame + variants */
+  .device-frame{position:absolute;left:640px;top:288px;width:360px;height:244px;z-index:6;
+    border:1px dashed rgba(143,180,192,.24);border-radius:4px}
+  .device-frame::before{content:"";position:absolute;left:-1px;top:-1px;width:22px;height:22px;
+    border-top:1px solid rgba(143,180,192,.6);border-left:1px solid rgba(143,180,192,.6)}
+  .device-frame::after{content:"";position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;
+    border-bottom:1px solid rgba(143,180,192,.6);border-right:1px solid rgba(143,180,192,.6)}
+  .stage[data-device="usb"] .device-frame{top:338px;height:154px}
+  .detected-tag{position:absolute;right:0;top:-25px;display:flex;align-items:center;gap:7px;
+    font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .detected-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 9px rgba(143,180,192,.8);animation:pulse 1.8s ease-in-out infinite}
+
+  .device{position:absolute;left:660px;top:310px;width:320px;height:200px;z-index:7}
+  .device-shadow{position:absolute;left:4px;right:4px;bottom:-12px;height:26px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.45),transparent 72%);filter:blur(6px)}
+  .variant{position:absolute;inset:0;display:none}
+  .device[data-device="ssd"] .v-ssd,
+  .device[data-device="hdd"] .v-hdd,
+  .device[data-device="usb"] .v-usb{display:block}
+
+  .ssd{position:absolute;left:0;top:15px;width:320px;height:170px;border-radius:18px;
+    background:linear-gradient(180deg,#2a3c46,#1a262d);border:1px solid #405560;
+    box-shadow:0 24px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+  .ssd .plate{position:absolute;left:22px;top:20px;right:22px;height:82px;border-radius:8px;
+    background:#c9d3d8;color:#172229;padding:12px 16px}
+  .ssd .plate .brand{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:#4c5f68}
+  .ssd .plate .cap{font-size:34px;line-height:1;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+  .ssd .plate .cap small{font-size:11px;font-weight:500;letter-spacing:.08em;margin-left:4px;color:#4c5f68}
+  .ssd .plate .kind{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#5f737d;margin-top:3px}
+  .ssd .bar{position:absolute;left:22px;right:22px;bottom:24px;height:2px;background:rgba(222,226,228,.14)}
+  .ssd .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--teal),var(--teal-bright))}
+  .ssd .bar span{position:absolute;right:0;top:-15px;font-size:8px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+  .ssd .port{position:absolute;left:-5px;top:73px;width:10px;height:24px;border-radius:5px;background:#080d10;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .ssd .led{position:absolute;left:22px;bottom:15px;width:4px;height:4px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 9px rgba(143,180,192,.8);animation:pulse 1.8s ease-in-out infinite}
+
+  .hdd{position:absolute;left:0;top:0;width:320px;height:200px;border-radius:16px;
+    background:linear-gradient(180deg,#2a3c46,#182229);border:1px solid #405560;
+    box-shadow:0 28px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+  .hdd .plate{position:absolute;left:22px;top:22px;right:22px;height:86px;border-radius:6px;
+    background:#c9d3d8;color:#172229;padding:12px 16px}
+  .hdd .plate .brand{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:#4c5f68}
+  .hdd .plate .cap{font-size:34px;line-height:1;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+  .hdd .plate .cap small{font-size:11px;font-weight:500;letter-spacing:.08em;margin-left:4px;color:#4c5f68}
+  .hdd .plate .kind{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#5f737d;margin-top:3px}
+  .hdd .vents{position:absolute;right:20px;bottom:22px;display:flex;gap:5px}
+  .hdd .vents i{width:2px;height:30px;background:rgba(222,226,228,.16)}
+  .hdd .port{position:absolute;left:-5px;top:86px;width:10px;height:26px;border-radius:5px;background:#080d10;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .hdd .led{position:absolute;left:22px;bottom:17px;width:4px;height:4px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 9px rgba(143,180,192,.8);animation:pulse 1.8s ease-in-out infinite}
+
+  .usb{position:absolute;left:20px;top:60px;width:250px;height:80px;border-radius:10px;
+    background:linear-gradient(180deg,#2a3c46,#1a262d);border:1px solid #405560;
+    box-shadow:0 20px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+  .usb .connector{position:absolute;left:-38px;top:23px;width:38px;height:34px;border-radius:4px 0 0 4px;
+    background:#c9d3d8;box-shadow:inset 0 0 0 1px #8d9ba2}
+  .usb .connector::before,.usb .connector::after{content:"";position:absolute;top:9px;width:6px;height:8px;background:#233039;border-radius:1px}
+  .usb .connector::before{left:8px}.usb .connector::after{left:20px}
+  .usb .body-label{position:absolute;left:22px;top:17px}
+  .usb .brand{font-size:7px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .usb .cap{font-size:22px;line-height:1;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-top:4px}
+  .usb .cap small{font-size:9px;font-weight:500;letter-spacing:.08em;margin-left:4px;color:var(--muted)}
+  .usb .kind{font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .usb .led{position:absolute;right:18px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 9px rgba(143,180,192,.8);animation:pulse 1.8s ease-in-out infinite}
+
+  /* data flow status */
+  .flow-status{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:8px;
+    font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .flow-status b{font-weight:500;color:var(--muted)}
+
+  /* ── tab views ───────────────────────────────────────────── */
+  .view{position:absolute;left:calc(var(--rail-w) + 26px);right:0;top:clamp(150px,24vh,240px);bottom:6px;z-index:9;display:none}
+  .stage[data-view="files"] .view-files,
+  .stage[data-view="transfers"] .view-transfers,
+  .stage[data-view="ntfs"] .view-ntfs,
+  .stage[data-view="system"] .view-system,
+  .stage[data-view="settings"] .view-settings{display:block;animation:viewIn .32s var(--ease)}
+  .stage:not([data-view="overview"]) .scene,
+  .stage:not([data-view="overview"]) .flow-status{display:none}
+
+  .view-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .view-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  .view-kicker b{color:var(--muted);font-weight:500}
+  .view-search{display:flex;align-items:center;gap:8px;width:230px;padding:4px 0;border-bottom:1px solid var(--line-strong);color:var(--faint)}
+  .view-search input{width:100%;background:none;border:0;outline:0;font:inherit;font-size:11px;color:var(--text);letter-spacing:.02em}
+  .view-search input::placeholder{color:var(--faint)}
+
+  .file-head,.file-row{display:grid;grid-template-columns:1fr 64px 96px 88px;column-gap:18px;align-items:center}
+  .file-head{height:34px;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line)}
+  .file-row{height:42px;border-bottom:1px solid rgba(222,226,228,.07);font-size:12px;color:var(--muted);cursor:default}
+  .file-row:hover{background:rgba(222,226,228,.035)}
+  .file-name{display:flex;align-items:center;gap:11px;min-width:0;color:var(--text)}
+  .file-name b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file-name svg{flex:none;color:var(--teal);opacity:.8}
+  .file-kind{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .file-size,.file-date{font-size:10px;letter-spacing:.04em;color:var(--faint)}
+  .view-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+
+  .transfer{display:grid;grid-template-columns:1fr auto;gap:5px 18px;padding:15px 0 17px;border-bottom:1px solid var(--line)}
+  .tname{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text)}
+  .tstate{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(143,180,192,.3);padding:2px 6px}
+  .tactions{display:flex;gap:14px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .tactions span{cursor:pointer}
+  .tactions span:hover{color:var(--text)}
+  .tmeta{font-size:10px;letter-spacing:.06em;color:var(--faint);display:flex;gap:12px}
+  .tbar{grid-column:1/-1;height:2px;background:rgba(222,226,228,.12);margin-top:7px;position:relative;overflow:hidden}
+  .tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-bright));position:relative}
+  .tbar i::after{content:'';position:absolute;top:0;bottom:0;width:70px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:sheen 1.8s linear infinite}
+  .transfer.paused .tbar i{animation:none;opacity:.35}
+  .transfer.paused .tbar i::after{animation:none;opacity:0}
+  .transfer.paused .tstate{color:var(--faint);border-color:var(--line)}
+  .queue-title{margin-top:20px;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+  .queue-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(222,226,228,.07);font-size:11px;color:var(--faint)}
+  .queue-row b{color:var(--muted);font-weight:500}
+
+  .ntfs-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:38px;margin-top:20px}
+  .vol-kicker{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+  .vol-name{font-size:34px;font-weight:300;letter-spacing:-.03em;margin:8px 0 10px}
+  .badges{display:flex;gap:7px;flex-wrap:wrap}
+  .badge{border:1px solid var(--line-strong);padding:3px 8px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .badge.ok{color:var(--teal);border-color:rgba(143,180,192,.4)}
+  .vol-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .vol-stats b{display:block;font-size:24px;font-weight:300;letter-spacing:-.03em;color:var(--text)}
+  .vol-stats span{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .vol-bar{height:2px;background:rgba(222,226,228,.12);margin-top:18px}
+  .vol-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-bright))}
+  .diag{border-left:1px solid var(--line);padding-left:34px}
+  .diag-title{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+  .diag-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(222,226,228,.07);font-size:10px;color:var(--faint)}
+  .diag-row b{color:var(--muted);font-weight:500}
+  .diag-actions{display:flex;gap:10px;margin-top:14px}
+  .ghost-btn{height:30px;padding:0 14px;border:1px solid var(--line-strong);background:none;color:var(--muted);
+    font:inherit;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s}
+  .ghost-btn:hover{border-color:rgba(143,180,192,.6);color:var(--text)}
+  .note{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--faint);max-width:760px}
+
+  .sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px}
+  .sys-title{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(222,226,228,.07);font-size:11px;color:var(--faint)}
+  .kv b{color:var(--muted);font-weight:500}
+  .log-row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(222,226,228,.07);font-size:11px;color:var(--faint)}
+  .log-row b{color:var(--muted);font-weight:500}
+  .log-dot{width:4px;height:4px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px rgba(143,180,192,.7)}
+  .log-dot.warn{background:#d7a45a;box-shadow:none}
+  .sys-actions{margin-top:16px}
+
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px}
+  .set-title{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(222,226,228,.07);font-size:11px;color:var(--faint)}
+  .set-row b{color:var(--muted);font-weight:500}
+  .toggle{width:30px;height:16px;border-radius:8px;border:1px solid var(--line-strong);background:none;position:relative;padding:0;cursor:pointer;transition:border-color .2s,background .2s}
+  .toggle i{position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--faint);transition:left .2s,background .2s}
+  .toggle.on{border-color:rgba(143,180,192,.55);background:rgba(143,180,192,.12)}
+  .toggle.on i{left:16px;background:var(--teal)}
+  .swatch{display:flex;gap:4px;margin-left:auto;margin-right:10px}
+  .swatch i{width:8px;height:8px;border-radius:2px;display:block}
+  .set-note{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--faint)}
+
+  @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes sheen{from{left:-70px}to{left:100%}}
+
+  /* ── bottom status bar ───────────────────────────────────── */
+  .bottom{flex:none;border-top:1px solid var(--line);padding:18px 0 20px;position:relative;z-index:8;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);flex:1;min-width:0}
+  .stat{padding-left:26px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+  .stat:first-child{padding-left:0;border-left:0}
+  .stat b{font-size:31px;line-height:1;font-weight:300;letter-spacing:-.03em;color:var(--text)}
+  .stat b small{font-size:11px;letter-spacing:.08em;font-weight:400;color:var(--muted);margin-left:4px}
+  .stat span{font-size:10px;letter-spacing:.02em;color:var(--faint)}
+  .controller-hint{display:flex;gap:15px;align-items:center;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-bottom:3px;white-space:nowrap}
+  .controller-hint b{font-weight:500;color:var(--muted)}
+  .controller-hint .key{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-right:4px;
+    border:1px solid var(--line-strong);font-size:8px;letter-spacing:.04em;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:108px;transform:translateX(-50%) translateY(8px);z-index:50;padding:9px 14px;
+    border:1px solid var(--line-strong);background:rgba(16,26,32,.94);color:var(--text);font-size:11px;letter-spacing:.04em;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @keyframes flow{to{stroke-dashoffset:-52}}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  @media (max-height: 720px){.rail-preview{display:none}}
+  @media (max-width: 900px){.controller-hint{display:none}.stat b{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="wordmark">Dosyahan<i>.</i></div>
+    <div class="top-meta">PS5 · FW 13.60</div>
+    <div class="top-status"><span class="live-dot"></span><b>1 device</b> · <span id="topTransfers">2 transfers</span></div>
+  </header>
+  <div class="top-rule"></div>
+
+  <main class="stage" data-view="overview" data-device="ssd">
+    <div class="hero-title">
+      <div class="eyebrow" id="viewEyebrow">Dosyahan · Connected device</div>
+      <h1 id="viewTitle">USB SSD</h1>
+      <div class="sub" id="viewSub"><span class="live-dot"></span> Detected automatically · <b id="deviceMeta">4 TB · NTFS · Read/Write</b></div>
+    </div>
+
+    <aside class="rail">
+      <div class="rail-label">Sections</div>
+      <nav class="rail-nav">
+        <button type="button" class="rail-item on" data-view="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>
+          Overview
+        </button>
+        <button type="button" class="rail-item" data-view="files">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Files
+        </button>
+        <button type="button" class="rail-item" data-view="transfers">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+          Transfers
+        </button>
+        <button type="button" class="rail-item" data-view="ntfs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Storage
+        </button>
+        <button type="button" class="rail-item" data-view="system">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+          System
+        </button>
+        <button type="button" class="rail-item" data-view="settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="rail-device">
+        <span class="live-dot"></span>
+        <div><b id="sideDevice">USB SSD</b><span id="sideMeta">4 TB · NTFS</span></div>
+      </div>
+
+      <div class="rail-preview">
+        <div class="rail-label" style="padding:0 0 6px">Preview type</div>
+        <div class="type-chips">
+          <button type="button" tabindex="-1" class="type-chip on" data-device="ssd">SSD</button>
+          <button type="button" tabindex="-1" class="type-chip" data-device="hdd">HDD</button>
+          <button type="button" tabindex="-1" class="type-chip" data-device="usb">USB</button>
+        </div>
+        <span class="rail-auto"><b>Auto</b> in app</span>
+      </div>
+
+      <div class="rail-actions">
+        <button type="button" class="rail-action" id="rescanBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+          Rescan devices
+        </button>
+        <button type="button" class="rail-action" id="exitBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+          Exit Dosyahan
+        </button>
+      </div>
+    </aside>
+
+    <div class="scene">
+      <div class="scene-canvas">
+      <div class="scene-glow"></div>
+      <div class="desk-line"></div>
+
+      <div class="ps5">
+        <div class="ps5-shadow"></div>
+        <div class="ps5-body"></div>
+        <div class="ps5-port"></div>
+        <div class="ps5-mark">PS5</div>
+      </div>
+
+      <svg class="cable" viewBox="0 0 1104 668" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wire" d="M 430 500 C 515 625, 585 625, 660 410"/>
+        <path class="wire-hi" d="M 430 500 C 515 625, 585 625, 660 410"/>
+        <path class="flow" d="M 430 500 C 515 625, 585 625, 660 410"/>
+        <path class="flow-2" d="M 430 500 C 515 625, 585 625, 660 410"/>
+        <rect class="plug" x="654" y="403" width="20" height="14" rx="4"/>
+        <circle class="pulse" r="2.6">
+          <animateMotion dur="2.8s" repeatCount="indefinite" begin="0s"><mpath href="#cablePath"/></animateMotion>
+        </circle>
+        <circle class="pulse" r="2.1">
+          <animateMotion dur="2.8s" repeatCount="indefinite" begin="1.4s"><mpath href="#cablePath"/></animateMotion>
+        </circle>
+        <path id="cablePath" d="M 430 500 C 515 625, 585 625, 660 410" fill="none" stroke="none"/>
+      </svg>
+
+      <div class="device-frame">
+        <div class="detected-tag">Auto-detected</div>
+      </div>
+
+      <div class="device" id="device" data-device="ssd">
+        <div class="device-shadow"></div>
+
+        <div class="variant v-ssd">
+          <div class="ssd">
+            <div class="plate">
+              <div class="brand">Dosyahan</div>
+              <div class="cap">4 TB<small>SSD</small></div>
+              <div class="kind">External · USB-C</div>
+            </div>
+            <div class="bar"><i></i><span>40% used</span></div>
+            <div class="port"></div>
+            <div class="led"></div>
+          </div>
+        </div>
+
+        <div class="variant v-hdd">
+          <div class="hdd">
+            <div class="plate">
+              <div class="brand">Dosyahan</div>
+              <div class="cap">8 TB<small>HDD</small></div>
+              <div class="kind">External · USB 3.0</div>
+            </div>
+            <div class="vents"><i></i><i></i><i></i></div>
+            <div class="port"></div>
+            <div class="led"></div>
+          </div>
+        </div>
+
+        <div class="variant v-usb">
+          <div class="usb">
+            <div class="connector"></div>
+            <div class="body-label">
+              <div class="brand">Dosyahan</div>
+              <div class="cap">128 GB<small>USB</small></div>
+              <div class="kind">Flash · USB 3.1</div>
+            </div>
+            <div class="led"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="flow-status" id="flowStatus"><span class="live-dot"></span> Data flow active · <b>2 transfers</b> · 276 MB/s</div>
+
+    <section class="view view-files">
+      <div class="view-top">
+        <div class="view-kicker" id="filesKicker">USB SSD · <b>/Games</b></div>
+        <label class="view-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="fileSearch" placeholder="Search this folder" spellcheck="false">
+        </label>
+      </div>
+      <div class="file-head"><span>Name</span><span>Type</span><span>Size</span><span>Modified</span></div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>PS5 Games</b></span>
+        <span class="file-kind">Folder</span><span class="file-size">—</span><span class="file-date">2d ago</span>
+      </div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>PS4 Games</b></span>
+        <span class="file-kind">Folder</span><span class="file-size">—</span><span class="file-date">1w ago</span>
+      </div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Screenshots</b></span>
+        <span class="file-kind">Folder</span><span class="file-size">—</span><span class="file-date">3d ago</span>
+      </div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><b>etaHEN.elf</b></span>
+        <span class="file-kind">ELF</span><span class="file-size">20.0 MB</span><span class="file-date">4mo ago</span>
+      </div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><b>Backups.zip</b></span>
+        <span class="file-kind">ZIP</span><span class="file-size">4.1 GB</span><span class="file-date">3w ago</span>
+      </div>
+      <div class="file-row">
+        <span class="file-name"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><b>Store-R2.pkg</b></span>
+        <span class="file-kind">PKG</span><span class="file-size">711 MB</span><span class="file-date">1mo ago</span>
+      </div>
+      <div class="view-foot"><span>6 items · 3 folders · 3 files</span><span id="filesFree">2.4 TB free</span></div>
+    </section>
+
+    <section class="view view-transfers">
+      <div class="view-top">
+        <div class="view-kicker">2 active · <b>276 MB/s</b></div>
+        <div class="view-kicker">USB 3.2 · 10 Gbps</div>
+      </div>
+      <div class="transfer" data-speed="184">
+        <div class="tname">Backups.zip <span class="tstate">copying</span></div>
+        <div class="tactions"><span class="t-action" data-act="pause">Pause</span><span class="t-action" data-act="cancel">Cancel</span></div>
+        <div class="tmeta"><span>2.3 GB / 4.1 GB</span><span>184 MB/s</span><span>ETA 00:12</span></div>
+        <div class="tbar"><i style="width:56%"></i></div>
+      </div>
+      <div class="transfer" data-speed="92">
+        <div class="tname">Screenshots <span class="tstate">copying</span></div>
+        <div class="tactions"><span class="t-action" data-act="pause">Pause</span><span class="t-action" data-act="cancel">Cancel</span></div>
+        <div class="tmeta"><span>840 MB / 1.2 GB</span><span>92 MB/s</span><span>ETA 00:04</span></div>
+        <div class="tbar"><i style="width:70%"></i></div>
+      </div>
+      <div class="queue-title">Queued</div>
+      <div class="queue-row"><b>PS5 Games</b><span>24.0 GB</span></div>
+      <div class="queue-row"><b>PS4 Games</b><span>18.4 GB</span></div>
+    </section>
+
+    <section class="view view-ntfs">
+      <div class="view-top">
+        <div class="view-kicker">Volume 1 · <b id="storageDev">/dev/da0</b></div>
+        <div class="badge ok" id="storageBadge">Clean · Read/Write</div>
+      </div>
+      <div class="ntfs-grid">
+        <div>
+          <div class="vol-kicker" id="storageKind">External · NTFS</div>
+          <div class="vol-name" id="storageName">SEAGATE 4TB</div>
+          <div class="badges"><span class="badge" id="storageFs">NTFS</span><span class="badge" id="storageCluster">4 KB clusters</span><span class="badge" id="storagePart">GPT · 512 B</span></div>
+          <div class="vol-stats">
+            <div><b id="storageCap">4 TB</b><span>Capacity</span></div>
+            <div><b id="storageFree">2.4 TB</b><span>Free</span></div>
+            <div><b id="storageDirty">Clean</b><span>Dirty flag</span></div>
+          </div>
+          <div class="vol-bar"><i id="storageBar" style="width:40%"></i></div>
+        </div>
+        <div class="diag">
+          <div class="diag-title">Diagnostics</div>
+          <div class="diag-row"><span>Mount point</span><b id="storageMount">/__ntfs/da0</b></div>
+          <div class="diag-row"><span>Partition</span><b id="storagePart2">GPT · 512 B</b></div>
+          <div class="diag-row"><span>Driver</span><b id="storageDriver">ntfs-3g</b></div>
+          <div class="diag-row"><span>Last check</span><b id="storageCheck">Clean</b></div>
+          <div class="diag-actions"><button class="ghost-btn">Rescan</button><button class="ghost-btn">Diagnostics</button></div>
+        </div>
+      </div>
+      <div class="note" id="storageNote">Dirty volumes stay read-only until they are checked. Dosyahan does not write to a disk that was unplugged mid-operation.</div>
+    </section>
+
+    <section class="view view-system">
+      <div class="view-top">
+        <div class="view-kicker">dosyahan-v1.0.0 · <b>PID 100</b></div>
+        <div class="view-kicker">Uptime 02:14:36</div>
+      </div>
+      <div class="sys-grid">
+        <div>
+          <div class="sys-title">Console</div>
+          <div class="kv"><span>Firmware</span><b>13.60</b></div>
+          <div class="kv"><span>Payload</span><b>dosyahan-v1.0.0</b></div>
+          <div class="kv"><span>Web port</span><b>6006</b></div>
+          <div class="kv"><span>Payload port</span><b>9021</b></div>
+          <div class="kv"><span>Mode</span><b>File manager</b></div>
+        </div>
+        <div>
+          <div class="sys-title">Logs</div>
+          <div class="log-row"><i class="log-dot"></i><b>dosyahan.log</b><span>12:04</span></div>
+          <div class="log-row"><i class="log-dot"></i><b>boot.log</b><span>11:58</span></div>
+          <div class="log-row"><i class="log-dot"></i><b>search_crawl.log</b><span>11:42</span></div>
+          <div class="log-row"><i class="log-dot warn"></i><b>crash.log</b><span>empty</span></div>
+          <div class="sys-actions"><button class="ghost-btn">Open logs</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view view-settings">
+      <div class="view-top">
+        <div class="view-kicker">Saved in this browser</div>
+        <div class="view-kicker">v1.0.0</div>
+      </div>
+      <div class="set-grid">
+        <div>
+          <div class="set-title">Appearance</div>
+          <div class="set-row"><span>Theme</span><span class="swatch"><i style="background:#c9d3d8"></i><i style="background:#8fb4c0"></i><i style="background:#3a515e"></i><i style="background:#1d2c35"></i></span><b>Showroom</b></div>
+          <div class="set-row"><span>Language</span><b>Türkçe</b></div>
+          <div class="set-row"><span>Controller hints</span><button class="toggle on" aria-pressed="true"><i></i></button></div>
+          <div class="set-row"><span>Performance</span><b>Lite</b></div>
+        </div>
+        <div>
+          <div class="set-title">Interface</div>
+          <div class="set-row"><span>Show hidden files</span><button class="toggle on" aria-pressed="true"><i></i></button></div>
+          <div class="set-row"><span>Folders first</span><button class="toggle on" aria-pressed="true"><i></i></button></div>
+          <div class="set-row"><span>Single-click open</span><button class="toggle" aria-pressed="false"><i></i></button></div>
+          <div class="set-row"><span>Thumbnails</span><b>Small</b></div>
+        </div>
+      </div>
+      <div class="set-note">Settings are stored in this browser. Console data stays under /data/Dosyahan.</div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="stats">
+      <div class="stat"><b id="statCap">4<small>TB</small></b><span>Capacity</span></div>
+      <div class="stat"><b id="statFree">2.4<small>TB</small></b><span>Free space</span></div>
+      <div class="stat"><b id="statFs">NTFS</b><span>File system</span></div>
+      <div class="stat"><b id="statLink">3.2</b><span>USB link</span></div>
+    </div>
+    <div class="controller-hint">
+      <span><span class="key">D-pad</span>↑↓</span>
+      <span><span class="key">X</span>select</span>
+      <span><span class="key">O</span>back</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const devices = {
+    ssd: {
+      title: 'USB SSD', meta: '4 TB · NTFS · Read/Write', sideMeta: '4 TB · NTFS',
+      cap: '4<small>TB</small>', free: '2.4<small>TB</small>', fs: 'NTFS', link: '3.2',
+      vol: 'USB SSD 4TB', kind: 'External · NTFS', fsLabel: 'NTFS', cluster: '4 KB clusters', part: 'GPT · 512 B',
+      capLong: '4 TB', freeLong: '2.4 TB', dirty: 'Clean', bar: 40, dev: '/dev/da0',
+      mount: '/__ntfs/da0', driver: 'ntfs-3g', badge: 'Clean · Read/Write',
+      note: 'Dirty volumes stay read-only until they are checked. Dosyahan does not write to a disk that was unplugged mid-operation.'
+    },
+    hdd: {
+      title: 'USB HDD', meta: '8 TB · NTFS · Read/Write', sideMeta: '8 TB · NTFS',
+      cap: '8<small>TB</small>', free: '5.1<small>TB</small>', fs: 'NTFS', link: '3.0',
+      vol: 'USB HDD 8TB', kind: 'External · NTFS', fsLabel: 'NTFS', cluster: '4 KB clusters', part: 'MBR · 512 B',
+      capLong: '8 TB', freeLong: '5.1 TB', dirty: 'Clean', bar: 36, dev: '/dev/da0',
+      mount: '/__ntfs/da0', driver: 'ntfs-3g', badge: 'Clean · Read/Write',
+      note: 'Dirty volumes stay read-only until they are checked. Dosyahan does not write to a disk that was unplugged mid-operation.'
+    },
+    usb: {
+      title: 'USB Flash', meta: '128 GB · exFAT · Read/Write', sideMeta: '128 GB · exFAT',
+      cap: '128<small>GB</small>', free: '64<small>GB</small>', fs: 'exFAT', link: '3.1',
+      vol: 'USB Flash 128GB', kind: 'External · exFAT', fsLabel: 'exFAT', cluster: '128 KB clusters', part: 'MBR · 512 B',
+      capLong: '128 GB', freeLong: '64 GB', dirty: '—', bar: 50, dev: '/dev/da0',
+      mount: '/mnt/usb0', driver: 'exfat', badge: 'Read/Write',
+      note: 'exFAT volumes mount read/write. Eject the drive safely before removing it.'
+    }
+  };
+
+  const views = {
+    system: { eyebrow: 'Dosyahan · System', title: 'System', sub: 'PS5 · <b>FW 13.60</b> · port 6006' },
+    settings: { eyebrow: 'Dosyahan · Settings', title: 'Settings', sub: 'Appearance & behavior' }
+  };
+
+  const stage = document.querySelector('.stage');
+  const sceneCanvas = document.querySelector('.scene-canvas');
+  const viewEyebrow = document.getElementById('viewEyebrow');
+  const viewTitle = document.getElementById('viewTitle');
+  const viewSub = document.getElementById('viewSub');
+  const device = document.getElementById('device');
+  const chips = document.querySelectorAll('.type-chip');
+  const railLinks = document.querySelectorAll('.rail-item');
+  const sideDevice = document.getElementById('sideDevice');
+  const sideMeta = document.getElementById('sideMeta');
+  const filesKicker = document.getElementById('filesKicker');
+  const filesFree = document.getElementById('filesFree');
+  const storage = {
+    dev: document.getElementById('storageDev'), badge: document.getElementById('storageBadge'),
+    kind: document.getElementById('storageKind'), name: document.getElementById('storageName'),
+    fs: document.getElementById('storageFs'), cluster: document.getElementById('storageCluster'),
+    part: document.getElementById('storagePart'), cap: document.getElementById('storageCap'),
+    free: document.getElementById('storageFree'), dirty: document.getElementById('storageDirty'),
+    bar: document.getElementById('storageBar'), mount: document.getElementById('storageMount'),
+    part2: document.getElementById('storagePart2'), driver: document.getElementById('storageDriver'),
+    check: document.getElementById('storageCheck'), note: document.getElementById('storageNote')
+  };
+  let currentDevice = 'ssd';
+
+  function fitScene() {
+    const rect = stage.getBoundingClientRect();
+    const scale = Math.min(rect.width / 1104, rect.height / 668);
+    sceneCanvas.style.setProperty('--scene-scale', scale.toFixed(4));
+  }
+  window.addEventListener('resize', fitScene);
+
+  function setDevice(key) {
+    const d = devices[key];
+    if (!d) return;
+    currentDevice = key;
+    device.dataset.device = key;
+    stage.dataset.device = key;
+    chips.forEach((c) => c.classList.toggle('on', c.dataset.device === key));
+
+    sideDevice.textContent = d.title;
+    sideMeta.textContent = d.sideMeta;
+    document.getElementById('statCap').innerHTML = d.cap;
+    document.getElementById('statFree').innerHTML = d.free;
+    document.getElementById('statFs').textContent = d.fs;
+    document.getElementById('statLink').textContent = d.link;
+    filesKicker.innerHTML = d.title + ' · <b>/Games</b>';
+    filesFree.textContent = d.freeLong + ' free';
+
+    storage.dev.textContent = d.dev;
+    storage.badge.textContent = d.badge;
+    storage.kind.textContent = d.kind;
+    storage.name.textContent = d.vol;
+    storage.fs.textContent = d.fsLabel;
+    storage.cluster.textContent = d.cluster;
+    storage.part.textContent = d.part;
+    storage.cap.textContent = d.capLong;
+    storage.free.textContent = d.freeLong;
+    storage.dirty.textContent = d.dirty;
+    storage.bar.style.width = d.bar + '%';
+    storage.mount.textContent = d.mount;
+    storage.part2.textContent = d.part;
+    storage.driver.textContent = d.driver;
+    storage.check.textContent = d.dirty === '—' ? 'Not applicable' : d.dirty;
+    storage.note.textContent = d.note;
+
+    if (stage.dataset.view === 'overview') {
+      viewTitle.textContent = d.title;
+      const meta = document.getElementById('deviceMeta');
+      if (meta) meta.textContent = d.meta;
+    }
+    if (stage.dataset.view === 'files') {
+      viewSub.innerHTML = d.title + ' · <b>/Games</b> · 6 items';
+    }
+    if (stage.dataset.view === 'ntfs') {
+      viewSub.innerHTML = d.title + ' · <b>' + d.fsLabel + ' · Read/Write</b>';
+    }
+  }
+
+  function updateTransfers() {
+    const transfers = [...document.querySelectorAll('.transfer')].filter((t) => t.style.display !== 'none');
+    const activeTransfers = transfers.filter((t) => !t.classList.contains('paused'));
+    const active = activeTransfers.length;
+    const speed = activeTransfers.reduce((sum, t) => sum + Number(t.dataset.speed || 0), 0);
+    const label = active + (active === 1 ? ' transfer' : ' transfers');
+    document.getElementById('topTransfers').textContent = label;
+    const flow = document.getElementById('flowStatus');
+    if (active === 0) {
+      stage.classList.add('flow-idle');
+      flow.innerHTML = '<span class="live-dot"></span> Data flow idle · <b>no active transfers</b>';
+    } else {
+      stage.classList.remove('flow-idle');
+      flow.innerHTML = '<span class="live-dot"></span> Data flow active · <b>' + label + '</b> · ' + speed + ' MB/s';
+    }
+    if (stage.dataset.view === 'transfers') {
+      viewSub.innerHTML = active === 0
+        ? '0 active · <b>idle</b> · USB 3.2'
+        : active + ' active · <b>' + speed + ' MB/s</b> · USB 3.2';
+    }
+  }
+
+  function showOverview() {
+    viewEyebrow.textContent = 'Dosyahan · Connected device';
+    viewSub.innerHTML = '<span class="live-dot"></span> Detected automatically · <b id="deviceMeta"></b>';
+    setDevice(currentDevice);
+  }
+
+  function setView(key) {
+    stage.dataset.view = key;
+    railLinks.forEach((link) => link.classList.toggle('on', link.dataset.view === key));
+    if (key === 'overview') {
+      showOverview();
+      return;
+    }
+    if (key === 'files') {
+      const d = devices[currentDevice];
+      viewEyebrow.textContent = 'Dosyahan · Files';
+      viewTitle.textContent = 'Files';
+      viewSub.innerHTML = d.title + ' · <b>/Games</b> · 6 items';
+      return;
+    }
+    if (key === 'ntfs') {
+      const d = devices[currentDevice];
+      viewEyebrow.textContent = 'Dosyahan · Storage';
+      viewTitle.textContent = 'Storage';
+      viewSub.innerHTML = d.title + ' · <b>' + d.fsLabel + ' · Read/Write</b>';
+      return;
+    }
+    if (key === 'transfers') {
+      viewEyebrow.textContent = 'Dosyahan · Transfers';
+      viewTitle.textContent = 'Transfers';
+      updateTransfers();
+      return;
+    }
+    const info = views[key];
+    viewEyebrow.textContent = info.eyebrow;
+    viewTitle.textContent = info.title;
+    viewSub.innerHTML = info.sub;
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => setDevice(chip.dataset.device));
+  });
+
+  railLinks.forEach((link) => {
+    link.addEventListener('click', () => setView(link.dataset.view));
+  });
+
+  document.querySelectorAll('.transfer').forEach((transfer) => {
+    const pause = transfer.querySelector('[data-act="pause"]');
+    const cancel = transfer.querySelector('[data-act="cancel"]');
+    pause.addEventListener('click', () => {
+      const paused = transfer.classList.toggle('paused');
+      pause.textContent = paused ? 'Resume' : 'Pause';
+      transfer.querySelector('.tstate').textContent = paused ? 'paused' : 'copying';
+      updateTransfers();
+    });
+    cancel.addEventListener('click', () => {
+      transfer.style.display = 'none';
+      updateTransfers();
+    });
+  });
+
+  document.querySelectorAll('.toggle').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const on = toggle.classList.toggle('on');
+      toggle.setAttribute('aria-pressed', String(on));
+    });
+  });
+
+  const fileSearch = document.getElementById('fileSearch');
+  fileSearch.addEventListener('input', () => {
+    const q = fileSearch.value.trim().toLowerCase();
+    document.querySelectorAll('.file-row').forEach((row) => {
+      row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 2200);
+  }
+  document.getElementById('rescanBtn').addEventListener('click', () => showToast('Rescanning devices… (demo)'));
+  document.getElementById('exitBtn').addEventListener('click', () => showToast('Exit is disabled in this concept'));
+
+  document.querySelectorAll('.ghost-btn').forEach((btn) => {
+    btn.addEventListener('click', () => showToast(btn.textContent.trim() + ' (demo)'));
+  });
+
+  // Controller-style up/down navigation for the left rail.
+  document.addEventListener('keydown', (event) => {
+    if (event.target.closest('input, textarea')) return;
+    if (!['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) return;
+    const focusables = [...document.querySelectorAll('.rail-item, .rail-action')];
+    if (event.key === 'Escape') {
+      setView('overview');
+      focusables[0].focus();
+      return;
+    }
+    const current = focusables.indexOf(document.activeElement);
+    const dir = event.key === 'ArrowDown' ? 1 : -1;
+    const next = current === -1 ? 0 : (current + dir + focusables.length) % focusables.length;
+    event.preventDefault();
+    focusables[next].focus();
+  });
+
+  setDevice(currentDevice);
+  updateTransfers();
+  fitScene();
+
+</script>
+</body>
+</html>

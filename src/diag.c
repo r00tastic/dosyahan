@@ -1,0 +1,480 @@
+/*
+ * Dosyahan - runtime diagnostics and append logging.
+ */
+
+#include "diag.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+#include "paths.h"
+
+#define DOSYAHAN_EXT0_ROOT "/mnt/ext0"
+#define DOSYAHAN_EXT0_HOMEBREW "/mnt/ext0/homebrew"
+
+static pthread_mutex_t g_diag_lock = PTHREAD_MUTEX_INITIALIZER;
+static time_t          g_start_time = 0;
+static int             g_last_errno = 0;
+static int             g_netctl_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_user_service_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_notification_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_bind_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_listen_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_launcher_rc = DOSYAHAN_DIAG_SKIPPED;
+static int             g_first_http_seen = 0;
+static char            g_checkpoint[128] = "not-started";
+static char            g_launcher_status[64] = "unknown";
+static volatile sig_atomic_t g_handling_signal = 0;
+static int             g_crash_fd = -1;
+static int             g_log_udp_fd = -1;
+static struct sockaddr_in g_log_udp_addr;
+
+
+static int
+mkdir_if_needed(const char *path) {
+  if(mkdir(path, 0755) == 0) return 0;
+  return errno == EEXIST ? 0 : -1;
+}
+
+
+static void
+ensure_diag_dir(void) {
+  mkdir_if_needed(DOSYAHAN_DATA_ROOT);
+  mkdir_if_needed(DOSYAHAN_DATA_DIR);
+}
+
+
+static const char *
+signal_message(int sig, size_t *size) {
+  switch(sig) {
+  case SIGSEGV: *size = sizeof("Dosyahan fatal SIGSEGV\n") - 1;
+                return "Dosyahan fatal SIGSEGV\n";
+  case SIGABRT: *size = sizeof("Dosyahan fatal SIGABRT\n") - 1;
+                return "Dosyahan fatal SIGABRT\n";
+  case SIGBUS:  *size = sizeof("Dosyahan fatal SIGBUS\n") - 1;
+                return "Dosyahan fatal SIGBUS\n";
+  case SIGILL:  *size = sizeof("Dosyahan fatal SIGILL\n") - 1;
+                return "Dosyahan fatal SIGILL\n";
+#ifdef SIGTRAP
+  case SIGTRAP: *size = sizeof("Dosyahan fatal SIGTRAP\n") - 1;
+                return "Dosyahan fatal SIGTRAP\n";
+#endif
+#ifdef SIGSYS
+  case SIGSYS:  *size = sizeof("Dosyahan fatal SIGSYS\n") - 1;
+                return "Dosyahan fatal SIGSYS\n";
+#endif
+  case SIGFPE:  *size = sizeof("Dosyahan fatal SIGFPE\n") - 1;
+                return "Dosyahan fatal SIGFPE\n";
+  default:      *size = sizeof("Dosyahan fatal signal\n") - 1;
+                return "Dosyahan fatal signal\n";
+  }
+}
+
+
+static void
+fatal_signal_handler(int sig) {
+  if(g_handling_signal) {
+    _exit(128 + sig);
+  }
+  g_handling_signal = 1;
+  size_t size = 0;
+  const char *message = signal_message(sig, &size);
+  (void)write(STDOUT_FILENO, message, size);
+  if(g_crash_fd >= 0) (void)write(g_crash_fd, message, size);
+  _exit(128 + sig);
+}
+
+
+void
+dosyahan_diag_init(void) {
+  pthread_mutex_lock(&g_diag_lock);
+  if(g_start_time == 0) {
+    g_start_time = time(NULL);
+  }
+  pthread_mutex_unlock(&g_diag_lock);
+
+  ensure_diag_dir();
+  if(g_crash_fd < 0) {
+    g_crash_fd = open(DOSYAHAN_CRASH_LOG_PATH,
+                      O_WRONLY | O_CREAT | O_APPEND, 0600);
+  }
+}
+
+
+void
+dosyahan_diag_install_signal_handlers(void) {
+  signal(SIGSEGV, fatal_signal_handler);
+  signal(SIGABRT, fatal_signal_handler);
+  signal(SIGBUS, fatal_signal_handler);
+  signal(SIGILL, fatal_signal_handler);
+#ifdef SIGTRAP
+  signal(SIGTRAP, fatal_signal_handler);
+#endif
+#ifdef SIGSYS
+  signal(SIGSYS, fatal_signal_handler);
+#endif
+  signal(SIGFPE, fatal_signal_handler);
+}
+
+
+void
+dosyahan_log(const char *fmt, ...) {
+  char body[1024];
+  char line[1400];
+  va_list ap;
+  int saved_errno = errno;
+
+  va_start(ap, fmt);
+  int body_n = vsnprintf(body, sizeof(body), fmt ? fmt : "", ap);
+  va_end(ap);
+  if(body_n < 0) {
+    snprintf(body, sizeof(body), "log format failed");
+  } else if((size_t)body_n >= sizeof(body)) {
+    body[sizeof(body) - 1] = 0;
+  }
+
+  pthread_mutex_lock(&g_diag_lock);
+  int line_n = snprintf(line, sizeof(line), "%ld pid=%ld checkpoint=%s %s\n",
+                        (long)time(NULL), (long)getpid(), g_checkpoint, body);
+  if(line_n < 0) {
+    pthread_mutex_unlock(&g_diag_lock);
+    errno = saved_errno;
+    return;
+  }
+  if((size_t)line_n >= sizeof(line)) line_n = (int)sizeof(line) - 1;
+
+  fputs(line, stdout);
+  fflush(stdout);
+
+  if(g_log_udp_fd >= 0) {
+    sendto(g_log_udp_fd, line, (size_t)line_n, 0,
+           (struct sockaddr *)&g_log_udp_addr, sizeof(g_log_udp_addr));
+  }
+
+  int klog_fd = open("/dev/klog", O_WRONLY);
+  if(klog_fd >= 0) {
+    write(klog_fd, line, (size_t)line_n);
+    close(klog_fd);
+  }
+
+  FILE *file = fopen(DOSYAHAN_LOG_PATH, "a");
+  if(file) {
+    fwrite(line, 1, (size_t)line_n, file);
+    fclose(file);
+  } else {
+    g_last_errno = errno;
+  }
+
+  pthread_mutex_unlock(&g_diag_lock);
+  errno = saved_errno;
+}
+
+
+void
+dosyahan_checkpoint(const char *checkpoint) {
+  pthread_mutex_lock(&g_diag_lock);
+  snprintf(g_checkpoint, sizeof(g_checkpoint), "%s",
+           checkpoint ? checkpoint : "unknown");
+  pthread_mutex_unlock(&g_diag_lock);
+
+  dosyahan_log("checkpoint=%s", checkpoint ? checkpoint : "unknown");
+}
+
+
+void
+dosyahan_diag_set_service_rcs(int netctl_rc, int user_service_rc) {
+  pthread_mutex_lock(&g_diag_lock);
+  g_netctl_rc = netctl_rc;
+  g_user_service_rc = user_service_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_set_notification_rc(int rc) {
+  pthread_mutex_lock(&g_diag_lock);
+  g_notification_rc = rc;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_set_launcher_status(const char *status, int rc) {
+  pthread_mutex_lock(&g_diag_lock);
+  snprintf(g_launcher_status, sizeof(g_launcher_status), "%s",
+           status ? status : "unknown");
+  g_launcher_rc = rc;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_set_bind_rc(int rc) {
+  pthread_mutex_lock(&g_diag_lock);
+  g_bind_rc = rc;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_set_listen_rc(int rc) {
+  pthread_mutex_lock(&g_diag_lock);
+  g_listen_rc = rc;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_set_last_errno(int err) {
+  pthread_mutex_lock(&g_diag_lock);
+  g_last_errno = err;
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_mark_first_http(const char *method, const char *path) {
+  pthread_mutex_lock(&g_diag_lock);
+  if(g_first_http_seen) {
+    pthread_mutex_unlock(&g_diag_lock);
+    return;
+  }
+  g_first_http_seen = 1;
+  snprintf(g_checkpoint, sizeof(g_checkpoint), "first-http-request");
+  pthread_mutex_unlock(&g_diag_lock);
+
+  dosyahan_log("first successful HTTP request method=%s path=%s",
+              method ? method : "?", path ? path : "?");
+}
+
+
+long
+dosyahan_diag_uptime(void) {
+  time_t start;
+
+  pthread_mutex_lock(&g_diag_lock);
+  start = g_start_time;
+  pthread_mutex_unlock(&g_diag_lock);
+
+  if(start == 0) return 0;
+  return (long)(time(NULL) - start);
+}
+
+
+int
+dosyahan_diag_last_errno(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_last_errno;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+int
+dosyahan_diag_netctl_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_netctl_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+int
+dosyahan_diag_user_service_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_user_service_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+int
+dosyahan_diag_notification_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_notification_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+int
+dosyahan_diag_bind_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_bind_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+int
+dosyahan_diag_listen_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_listen_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+void
+dosyahan_diag_get_launcher_status(char *out, size_t out_size) {
+  if(!out || out_size == 0) return;
+  pthread_mutex_lock(&g_diag_lock);
+  snprintf(out, out_size, "%s", g_launcher_status);
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+int
+dosyahan_diag_launcher_rc(void) {
+  int value;
+  pthread_mutex_lock(&g_diag_lock);
+  value = g_launcher_rc;
+  pthread_mutex_unlock(&g_diag_lock);
+  return value;
+}
+
+
+void
+dosyahan_diag_get_checkpoint(char *out, size_t out_size) {
+  if(!out || out_size == 0) return;
+  pthread_mutex_lock(&g_diag_lock);
+  snprintf(out, out_size, "%s", g_checkpoint);
+  pthread_mutex_unlock(&g_diag_lock);
+}
+
+
+void
+dosyahan_diag_get_cwd(char *out, size_t out_size) {
+  if(out_size == 0) return;
+  if(getcwd(out, out_size)) return;
+
+  int err = errno;
+  dosyahan_diag_set_last_errno(err);
+  snprintf(out, out_size, "<getcwd failed errno %d>", err);
+}
+
+
+static int
+probe_stat(const char *path) {
+  struct stat st;
+  if(stat(path, &st) == 0) return 1;
+  dosyahan_diag_set_last_errno(errno);
+  return 0;
+}
+
+
+static int
+probe_opendir(const char *path) {
+  DIR *dir = opendir(path);
+  if(dir) {
+    closedir(dir);
+    return 1;
+  }
+  dosyahan_diag_set_last_errno(errno);
+  return 0;
+}
+
+
+int
+dosyahan_diag_can_stat_root(void) {
+  return probe_stat("/");
+}
+
+
+int
+dosyahan_diag_can_opendir_data(void) {
+  return probe_opendir(DOSYAHAN_DATA_ROOT);
+}
+
+
+int
+dosyahan_diag_can_opendir_data_homebrew(void) {
+  return probe_opendir(DOSYAHAN_HOMEBREW_DIR);
+}
+
+
+int
+dosyahan_diag_can_opendir_usb0(void) {
+  DIR *dir = opendir("/mnt/usb0");
+  if(dir) {
+    closedir(dir);
+    return 1;
+  }
+
+  int first_errno = errno;
+  dir = opendir("/usb0");
+  if(dir) {
+    closedir(dir);
+    return 1;
+  }
+
+  dosyahan_diag_set_last_errno(errno ? errno : first_errno);
+  return 0;
+}
+
+
+int
+dosyahan_diag_can_opendir_ext0(void) {
+  return probe_opendir(DOSYAHAN_EXT0_ROOT);
+}
+
+
+int
+dosyahan_diag_can_opendir_ext0_homebrew(void) {
+  return probe_opendir(DOSYAHAN_EXT0_HOMEBREW);
+}
+
+
+int
+dosyahan_diag_can_write_data(void) {
+  return -1;
+}
+
+
+int
+dosyahan_diag_can_write_user_app(void) {
+  return -1;
+}
+
+
+void
+dosyahan_diag_set_log_udp_target(const char *ip, unsigned short port) {
+  pthread_mutex_lock(&g_diag_lock);
+  if(g_log_udp_fd >= 0) {
+    close(g_log_udp_fd);
+    g_log_udp_fd = -1;
+  }
+  if(ip && ip[0] && port > 0) {
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if(fd >= 0) {
+      memset(&g_log_udp_addr, 0, sizeof(g_log_udp_addr));
+      g_log_udp_addr.sin_family = AF_INET;
+      g_log_udp_addr.sin_port = htons(port);
+      g_log_udp_addr.sin_addr.s_addr = inet_addr(ip);
+      if(g_log_udp_addr.sin_addr.s_addr != INADDR_NONE) {
+        g_log_udp_fd = fd;
+      } else {
+        close(fd);
+      }
+    }
+  }
+  pthread_mutex_unlock(&g_diag_lock);
+}

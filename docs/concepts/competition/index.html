@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dosyahan — UI Design Competition</title>
+<style>
+  :root{
+    --bg:#0e1418;
+    --panel:#141d22;
+    --line:rgba(232,230,223,.14);
+    --line-strong:rgba(232,230,223,.28);
+    --text:#e8e6df;
+    --muted:#9aa8ac;
+    --faint:#677a85;
+    --teal:#8fb4c0;
+    --teal-bright:#d3e3e8;
+    --saffron:#f2b233;
+    --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.45;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px) 80px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:42px 0 20px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal)}
+  h1{margin:9px 0 0;font-size:clamp(34px,4.4vw,64px);line-height:.98;letter-spacing:-.045em;font-weight:300}
+  .top-meta{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:right;white-space:nowrap}
+  .top-meta b{display:block;color:var(--muted);font-weight:500;margin-top:4px}
+
+  .winner{display:grid;grid-template-columns:1.35fr .65fr;gap:clamp(24px,4vw,56px);align-items:end;padding:34px 0 30px;border-bottom:1px solid var(--line)}
+  .winner h2{margin:0;font-size:clamp(26px,3vw,46px);font-weight:300;letter-spacing:-.035em;line-height:1.02}
+  .winner h2 span{color:var(--teal)}
+  .winner p{margin:14px 0 0;max-width:62ch;color:var(--muted);font-size:15px}
+  .winner a{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:12px 18px;border:1px solid var(--teal);color:var(--teal-bright);text-decoration:none;font-size:12px;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s}
+  .winner a:hover{background:var(--teal);color:var(--bg)}
+  .winner-score{font-family:var(--mono);text-align:right;color:var(--faint);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+  .winner-score strong{display:block;font-family:var(--font);font-size:clamp(56px,7vw,96px);line-height:.85;font-weight:300;color:var(--text);letter-spacing:-.05em;margin:8px 0}
+  .winner-score small{display:block;color:var(--muted);letter-spacing:.08em;text-transform:none;font-family:var(--font);font-size:12px}
+
+  .sheet{margin:28px 0 8px;border:1px solid var(--line);background:#0b1014}
+  .sheet img{display:block;width:100%;height:auto}
+  .sheet figcaption{display:flex;justify-content:space-between;gap:20px;padding:10px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin:44px 0 14px}
+  .section-head h2{margin:0;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .section-head span{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  caption{text-align:left;padding:0 0 8px;color:var(--faint);font-size:11px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal}
+  th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400}
+  td{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  td:first-child{font-family:var(--font);font-size:14px;color:var(--text)}
+  tr.win td{color:var(--text)}
+  tr.win td:first-child::before{content:"";display:inline-block;width:6px;height:6px;margin-right:10px;background:var(--teal);border-radius:50%;vertical-align:1px}
+  td.total{color:var(--teal-bright);font-size:13px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .card{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-width:0}
+  .card.win{border-color:rgba(143,180,192,.62);box-shadow:0 0 0 1px rgba(143,180,192,.18)}
+  .thumb{display:block;background:#0b1014;border-bottom:1px solid var(--line)}
+  .thumb img{display:block;width:100%;height:auto}
+  .card-body{padding:18px 18px 16px;display:flex;flex-direction:column;flex:1}
+  .card-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+  .card h3{margin:0;font-size:20px;letter-spacing:-.02em;font-weight:500}
+  .card .score{font-family:var(--mono);font-size:12px;color:var(--teal);white-space:nowrap}
+  .card p{margin:9px 0 0;color:var(--muted);font-size:13px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+  .tags span{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);padding:3px 6px}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:16px}
+  .card-foot a{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);text-decoration:none}
+  .card-foot a:hover{color:var(--teal-bright)}
+  .card-foot span{font-family:var(--mono);font-size:9px;color:var(--faint)}
+
+  .method{margin-top:34px;padding:20px 22px;border:1px solid var(--line);color:var(--muted);font-size:13px;max-width:100ch}
+  .method b{color:var(--text);font-weight:500}
+  footer{display:flex;justify-content:space-between;gap:20px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  @media (max-width:900px){
+    .winner{grid-template-columns:1fr}
+    .winner-score{text-align:left}
+    .grid{grid-template-columns:1fr}
+    .top{flex-direction:column;align-items:flex-start}
+    .top-meta{text-align:left}
+    .sheet figcaption{flex-direction:column;gap:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">Dosyahan / design competition</div>
+      <h1>Four directions.<br>One interface.</h1>
+    </div>
+    <div class="top-meta">PS5 file manager<b>v1.0.0 / FW 13.60 / port 6006</b></div>
+  </header>
+
+  <section class="winner">
+    <div>
+      <div class="kicker">Winner</div>
+      <h2>Showroom Slate <span>— 4.8 / 5</span></h2>
+      <p>The only entry that pairs a specific, premium identity with production-level controller ergonomics and a complete set of states. It reads like a high-end configurator, but the storage dossier, transfer controls and settings still do the work of a file manager.</p>
+      <a href="showroom-slate.html" target="_blank" rel="noopener">Open winning prototype →</a>
+    </div>
+    <div class="winner-score">
+      Weighted score
+      <strong>4.8</strong>
+      <small>Identity 4.8 · Controller 4.8 · Hierarchy 4.8 · Craft 4.8 · Completeness 4.9</small>
+    </div>
+  </section>
+
+  <figure class="sheet">
+    <img src="contact-sheet.png" alt="Contact sheet of the four Dosyahan UI design directions: Showroom Slate, Swiss Utility, Bosphorus Editorial and Retro Console.">
+    <figcaption><span>Four full-screen prototypes / 1600×1000</span><span>Winner highlighted / teal</span></figcaption>
+  </figure>
+
+  <div class="section-head"><h2>Scorecard</h2><span>Weighted 25 · 20 · 20 · 20 · 15</span></div>
+  <table>
+    <caption>Each criterion is scored out of 5. Total is the weighted average, rounded to one decimal.</caption>
+    <thead>
+      <tr><th scope="col">Direction</th><th scope="col">Identity</th><th scope="col">Controller</th><th scope="col">Hierarchy</th><th scope="col">Craft</th><th scope="col">Complete</th><th scope="col">Total</th></tr>
+    </thead>
+    <tbody>
+      <tr class="win"><td>Showroom Slate</td><td>4.8</td><td>4.8</td><td>4.8</td><td>4.8</td><td>4.9</td><td class="total">4.8</td></tr>
+      <tr><td>Swiss Utility</td><td>4.5</td><td>5.0</td><td>5.0</td><td>4.6</td><td>4.4</td><td class="total">4.7</td></tr>
+      <tr><td>Bosphorus Editorial</td><td>5.0</td><td>4.4</td><td>4.2</td><td>4.7</td><td>4.2</td><td class="total">4.5</td></tr>
+      <tr><td>Retro Console</td><td>4.6</td><td>3.8</td><td>3.8</td><td>4.2</td><td>4.5</td><td class="total">4.2</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-head"><h2>The entries</h2><span>Click through to the live HTML</span></div>
+  <div class="grid">
+    <article class="card win">
+      <a class="thumb" href="showroom-slate.html" target="_blank" rel="noopener"><img src="shots/showroom-slate.png" alt="Showroom Slate prototype overview"></a>
+      <div class="card-body">
+        <div class="card-top"><h3>Showroom Slate</h3><span class="score">4.8 / 5</span></div>
+        <p>Slate cyclorama, silver hardware, hairline dossier. The calmest and most complete entry.</p>
+        <div class="tags"><span>Premium</span><span>Slate / teal</span><span>Dossier</span></div>
+        <div class="card-foot"><a href="showroom-slate.html" target="_blank" rel="noopener">Open prototype →</a><span>Winner</span></div>
+      </div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="swiss-utility.html" target="_blank" rel="noopener"><img src="shots/swiss-utility.png" alt="Swiss Utility prototype overview"></a>
+      <div class="card-body">
+        <div class="card-top"><h3>Swiss Utility</h3><span class="score">4.7 / 5</span></div>
+        <p>Paper, ink, red and a strict grid. The usability champion, with the strongest minimum target sizes.</p>
+        <div class="tags"><span>Swiss</span><span>Light</span><span>Technical</span></div>
+        <div class="card-foot"><a href="swiss-utility.html" target="_blank" rel="noopener">Open prototype →</a><span>Closest second</span></div>
+      </div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="bosphorus-editorial.html" target="_blank" rel="noopener"><img src="shots/bosphorus-editorial.png" alt="Bosphorus Editorial prototype overview"></a>
+      <div class="card-body">
+        <div class="card-top"><h3>Bosphorus Editorial</h3><span class="score">4.5 / 5</span></div>
+        <p>Cobalt, turquoise, saffron and coral on ink. The most original voice; an editorial object more than a dashboard.</p>
+        <div class="tags"><span>Editorial</span><span>Jewel palette</span><span>Istanbul</span></div>
+        <div class="card-foot"><a href="bosphorus-editorial.html" target="_blank" rel="noopener">Open prototype →</a><span>Most original</span></div>
+      </div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="retro-console.html" target="_blank" rel="noopener"><img src="shots/retro-console.png" alt="Retro Console prototype overview"></a>
+      <div class="card-body">
+        <div class="card-top"><h3>Retro Console</h3><span class="score">4.2 / 5</span></div>
+        <p>CRT scanlines, phosphor cyan and amber. The strongest subculture voice, held back by small secondary targets.</p>
+        <div class="tags"><span>Retro</span><span>CRT</span><span>Diagnostic</span></div>
+        <div class="card-foot"><a href="retro-console.html" target="_blank" rel="noopener">Open prototype →</a><span>Most character</span></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="method">
+    <b>How the four were judged.</b> All four were rendered at 1600×1000 and 1000×700, then checked for console errors, external requests, horizontal overflow, six-section navigation, keyboard focus movement, file search, pause/resume, device preview and settings toggles. Identity and craft are design judgments; controller, hierarchy and completeness are weighted toward the way a DualSense user actually moves through the interface. The raw prototypes are in this folder.
+  </div>
+
+  <footer><span>Dosyahan / showroom competition</span><span>4 prototypes · 1 winner · implemented in the app</span></footer>
+</div>
+</body>
+</html>
