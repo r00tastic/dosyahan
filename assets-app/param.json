@@ -1,0 +1,11 @@
+{
+  "applicationCategoryType": 65536,
+  "titleId": "DOSY00001",
+  "deeplinkUri": "http://127.0.0.1:6006/",
+  "localizedParameters": {
+    "defaultLanguage": "en-US",
+    "en-US": {
+      "titleName": "Dosyahan"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# Build output
+gen/
+build/
+*.o
+*.a
+*.so
+*.elf
+__pycache__/
+*.pyc
+diagnostics/
+output/
+.playwright-cli/
+screenshot.png
+logs/
+
+# Local environment / editor noise
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Temporary research or extracted payload sources
+.research/
+tmp/
+*.bak
+*.tmp
+
+# UI build/cache
+ui/node_modules/
+ui/dist/
+ui/.vite/
